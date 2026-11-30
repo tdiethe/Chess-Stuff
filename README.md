@@ -10,6 +10,9 @@ Random collection of scripts and other stuff, mostly for streaming bullet chess.
 | [`lichess-desk/`](lichess-desk) | Lichess Desk: a small Mac app around lichess.org, made for streaming, with heart rate built in |
 | [`userscripts/`](userscripts) | Tampermonkey scripts: board tint as your clock runs down, auto-queen |
 
+Also: [**Don't Blunder??**](#dont-blunder-separate-repo), a puzzle trainer built from real players' blunders
+([play it](https://don-t-blunder.vercel.app), [source](https://github.com/tdiethe/Don-t-Blunder-)).
+
 ## Heart-rate overlay — `hr-overlay/`
 
 <img src="docs/hr-overlay.png" width="420" alt="Heart-rate overlay: big BPM with zone label, session scoreboard, heart-rate trace and the last 10 games as tiles">
@@ -113,3 +116,17 @@ Open a script's **Raw** view on GitHub and Tampermonkey offers to install it (an
   Lichess Desk bundles this file.
 - `auto-queen-toggle.user.js`: standalone auto-queen toggle (Alt+Q, hold Shift to choose).
   Don't run it alongside the auto-queen in `clock-board-tint.user.js`.
+
+## Don't Blunder?? (separate repo)
+
+<img src="docs/dont-blunder.png" width="720" alt="Don't Blunder??: a position from a real game where White blundered with Bxe7, with the blunder in red and the saving move Rxe7+ in green">
+
+A chess trainer built from **real players' blunders**: every position comes from a game where
+the player to move threw it away. You get the same position on a clock; your job is not to.
+Play it at [don-t-blunder.vercel.app](https://don-t-blunder.vercel.app); the source is at
+[tdiethe/Don-t-Blunder-](https://github.com/tdiethe/Don-t-Blunder-) (Apache-2.0).
+
+- you and every position are rated with TrueSkill, and the time on the clock is part of the model
+- Puzzle Storm: three minutes, getting harder with each solve
+- import your own lichess or chess.com games and practise on your own blunders
+- leaderboards, play as a guest or sign in with lichess or Google
