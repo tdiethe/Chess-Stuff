@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chess Stuff</title>
-<meta name="description" content="Free tools for streaming bullet chess: a lichess Mac app with clock tint, auto-queen, smurf warnings and a built-in live heart-rate overlay for OBS.">
+<meta name="description" content="Free tools for streaming bullet chess: a lichess Mac app with clock tint, auto-queen, smurf warnings and a built-in live heart-rate overlay for OBS, plus a puzzle trainer built from real blunders.">
 <meta property="og:title" content="Chess Stuff">
 <meta property="og:description" content="Free tools for streaming bullet chess: a lichess Mac app and a live heart-rate overlay for OBS.">
 <meta property="og:image" content="https://chess.tomdiethe.com/hr-overlay.png">
@@ -79,9 +79,10 @@
 <header class="wrap">
   <div class="knight" aria-hidden="true">♞</div>
   <h1>Chess Stuff</h1>
-  <p class="tag">Free, open-source tools for streaming bullet chess: a lichess app for the Mac with a live heart-rate overlay for OBS built in.</p>
+  <p class="tag">Free, open-source chess tools: a lichess app for the Mac with a live heart-rate overlay for OBS built in, and a puzzle trainer built from real blunders.</p>
   <div class="btns">
     <a class="btn primary" href="#lichess-desk">Get Lichess Desk</a>
+    <a class="btn" href="#dont-blunder">Don't Blunder??</a>
     <a class="btn" href="https://github.com/tdiethe/Chess-Stuff">View on GitHub</a>
   </div>
 </header>
@@ -146,6 +147,31 @@ brew install --cask lichess-desk</pre>
 uv run hr-overlay/hr_overlay.py --name fenix --chesscom &lt;you&gt;
 uv run hr-overlay/hr_overlay.py --demo   <span class="c"># try it without a watch</span></pre>
         <p class="note">Same OBS URL. Use <code>--lichess &lt;you&gt;</code> for lichess in a browser. Quit the bridge before turning heart rate on in Lichess Desk: both use port 8765.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dont-blunder">
+  <div class="wrap">
+    <h2>Don't Blunder??</h2>
+    <p class="sub">A puzzle trainer built from real players' blunders. Free, in your browser, open source.</p>
+    <div class="grid">
+      <div>
+        <div class="shot"><img src="dont-blunder.png" width="1600" height="790" loading="lazy" alt="Don't Blunder??: a position from a real game where White blundered with Bxe7, with the blunder in red and the saving move Rxe7+ in green"></div>
+      </div>
+      <div>
+        <ul class="feat">
+          <li class="r"><b>Every position is a real blunder.</b> Someone in an actual game played a move here that threw it away. You get the same position on a clock: don't do what they did.</li>
+          <li><b>Rated both ways.</b> You and each position get a TrueSkill rating, and the time on the clock is part of the model.</li>
+          <li class="a"><b>Puzzle Storm:</b> three minutes, harder with every solve.</li>
+          <li><b>Your own games.</b> Import from lichess or chess.com and practise on your own blunders.</li>
+          <li><b>Leaderboards</b>, or just play as a guest. Sign in with lichess or Google.</li>
+        </ul>
+        <div class="btns" style="justify-content:flex-start">
+          <a class="btn primary" href="https://don-t-blunder.vercel.app">Play Don't Blunder</a>
+          <a class="btn" href="https://github.com/tdiethe/Don-t-Blunder-">Source on GitHub</a>
+        </div>
       </div>
     </div>
   </div>
