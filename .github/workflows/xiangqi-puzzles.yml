@@ -1,0 +1,34 @@
+name: Xiangqi Puzzles
+on:
+  push:
+    paths: ["xiangqi-puzzles/**", ".github/workflows/xiangqi-puzzles.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: xiangqi-puzzles-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rules:
+    name: Rules, solver and puzzles
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path xiangqi-puzzles/XiangqiKit
+  app:
+    name: Build and UI test
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and solve a puzzle in the simulator
+        working-directory: xiangqi-puzzles
+        run: |
+          set -o pipefail
+          device=$(xcrun simctl list devices available | grep -Eo 'iPhone [^(]*\([0-9A-F-]{36}\)' | head -1 | grep -Eo '[0-9A-F-]{36}')
+          xcodebuild test -project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles \
+            -destination "id=$device" CODE_SIGNING_ALLOWED=NO | tee build.log
+      - name: Surface errors
+        if: failure()
+        working-directory: xiangqi-puzzles
+        run: grep -E 'error:' build.log | sort -u | head -9 | sed 's/^/::error::/'

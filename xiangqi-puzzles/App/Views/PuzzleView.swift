@@ -1,0 +1,147 @@
+import SwiftUI
+import XiangqiKit
+
+struct PuzzleView: View {
+    @Environment(ProgressStore.self) private var progress
+    @State private var model: PuzzleModel
+    @State private var showingRules = false
+    private let dailyDay: Int?
+
+    init(puzzle: Puzzle, dailyDay: Int? = nil) {
+        _model = State(initialValue: PuzzleModel(puzzle: puzzle))
+        self.dailyDay = dailyDay
+    }
+
+    /// The next puzzle at this level, then the first of the next level.
+    private var nextPuzzle: Puzzle? {
+        guard dailyDay == nil,
+              let i = PuzzleLibrary.all.firstIndex(of: model.puzzle),
+              i + 1 < PuzzleLibrary.all.count else { return nil }
+        return PuzzleLibrary.all[i + 1]
+    }
+
+    var body: some View {
+        VStack(spacing: 14) {
+            header
+            BoardView(model: model)
+            moves
+            Spacer(minLength: 0)
+            controls
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
+        .navigationTitle(dailyDay == nil ? "Puzzle \(number)" : "Daily puzzle")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            Button("How to play", systemImage: "questionmark.circle") { showingRules = true }
+        }
+        .sheet(isPresented: $showingRules) { RulesView() }
+        .sensoryFeedback(trigger: model.feedback) { _, new in
+            switch new {
+            case .solved: .success
+            case .notCheck, .tooSlow: .error
+            case .keepGoing: .impact
+            case .none, .solutionShown: nil
+            }
+        }
+        .onAppear { connect() }
+        .onDisappear { model.stop() }
+    }
+
+    private var number: String {
+        let level = PuzzleLibrary.puzzles(mateIn: model.puzzle.mateIn)
+        let place = (level.firstIndex(of: model.puzzle) ?? 0) + 1
+        return "\(model.puzzle.mateIn)–\(place)"
+    }
+
+    private var header: some View {
+        VStack(spacing: 4) {
+            Text(headline)
+                .font(.headline)
+                .foregroundStyle(headlineColor)
+                .accessibilityIdentifier("status")
+            Text(detail)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, minHeight: 48)
+    }
+
+    private var headline: String {
+        switch model.feedback {
+        case .none, .keepGoing: "Red to move · mate in \(model.movesLeft)"
+        case .notCheck: "That isn't check"
+        case .tooSlow: "Black survives that"
+        case .solved: "Solved"
+        case .solutionShown: "Solution"
+        }
+    }
+
+    private var headlineColor: Color {
+        switch model.feedback {
+        case .solved: .green
+        case .notCheck, .tooSlow: Theme.red
+        default: .primary
+        }
+    }
+
+    private var detail: String {
+        switch model.feedback {
+        case .none: "Every Red move must give check"
+        case .keepGoing: "Good move. Keep checking"
+        case .notCheck: "Every Red move must give check"
+        case .tooSlow: "Look for a different check"
+        case .solved, .solutionShown: model.puzzle.pattern.title
+        }
+    }
+
+    private var moves: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 14) {
+                ForEach(Array(model.moveList.enumerated()), id: \.offset) { i, move in
+                    VStack(spacing: 2) {
+                        Text(move.chinese).font(.subheadline)
+                        Text(move.western).font(.caption.monospaced())
+                    }
+                    .foregroundStyle(i.isMultiple(of: 2) ? Theme.red : Color.primary)
+                }
+            }
+            .padding(.horizontal, 4)
+        }
+        .frame(height: 40)
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        HStack {
+            Button("Restart", systemImage: "arrow.counterclockwise") { model.restart() }
+                .disabled(model.moveList.isEmpty)
+            Spacer()
+            if model.isFinished {
+                if let next = nextPuzzle {
+                    Button("Next puzzle") {
+                        model.stop()
+                        model = PuzzleModel(puzzle: next)
+                        connect()
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+            } else {
+                Button("Hint", systemImage: "lightbulb") { model.showHint() }
+                    .disabled(model.isBusy)
+                Spacer()
+                Button("Solution", systemImage: "eye") { model.showSolution() }
+                    .disabled(model.isBusy)
+            }
+        }
+        .controlSize(.large)
+    }
+
+    private func connect() {
+        let puzzle = model.puzzle
+        model.onSolved = { [progress, dailyDay] clean in
+            progress.recordSolved(puzzle, clean: clean, dailyDay: dailyDay)
+        }
+    }
+}

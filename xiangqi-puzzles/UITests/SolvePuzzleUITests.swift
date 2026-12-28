@@ -1,0 +1,54 @@
+import XCTest
+import XiangqiKit
+
+final class SolvePuzzleUITests: XCTestCase {
+    /// Plays a whole mate-in-2 through the real interface, starting with a wrong move.
+    @MainActor
+    func testSolvingAPuzzle() throws {
+        continueAfterFailure = false
+        let puzzle = try XCTUnwrap(PuzzleLibrary.puzzles(mateIn: 2).first)
+        var session = try XCTUnwrap(PuzzleSession(puzzle))
+
+        let app = XCUIApplication()
+        app.launch()
+        app.descendants(matching: .any)["level-2"].firstMatch.tap()
+        app.descendants(matching: .any)["puzzle-\(puzzle.id)"].firstMatch.tap()
+
+        let status = app.staticTexts["status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        XCTAssertEqual(status.label, "Red to move · mate in 2")
+
+        let checks = MateSolver.checkingMoves(session.position)
+        let quiet = try XCTUnwrap(session.position.legalMoves().first { !checks.contains($0) })
+        play(quiet, in: app)
+        wait(for: status, toRead: "That isn't check")
+
+        let first = try XCTUnwrap(session.hint())
+        XCTAssertNotEqual(session.attempt(first), .solved)
+        // Wait for the wrong move to be taken back, then play the right one.
+        let origin = app.buttons["square-\(first.description.prefix(2))"]
+        expectation(for: NSPredicate(format: "label CONTAINS 'Red'"), evaluatedWith: origin)
+        waitForExpectations(timeout: 10)
+        sleep(1)
+        play(first, in: app)
+        wait(for: status, toRead: "Red to move · mate in 1")
+        sleep(1)
+
+        let last = try XCTUnwrap(session.hint())
+        play(last, in: app)
+        wait(for: status, toRead: "Solved")
+        XCTAssertTrue(app.buttons["Next puzzle"].exists)
+    }
+
+    @MainActor
+    private func play(_ move: Move, in app: XCUIApplication) {
+        app.buttons["square-\(move.description.prefix(2))"].tap()
+        app.buttons["square-\(move.description.suffix(2))"].tap()
+    }
+
+    @MainActor
+    private func wait(for element: XCUIElement, toRead text: String) {
+        expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: element)
+        waitForExpectations(timeout: 10)
+    }
+}

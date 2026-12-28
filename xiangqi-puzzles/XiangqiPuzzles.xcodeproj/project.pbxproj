@@ -1,0 +1,542 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0BEA9EA7F7CC44AB2B257DD6A08397BE /* RulesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B95348F482BA4FAA46F8419B26D86D4E /* RulesView.swift */; };
+		2D592AE38B7DD885D1A40475B9E9B1CA /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D7941117E254E928DC7CC59D5CED175 /* Foundation.framework */; };
+		398A763717914C7DDDC323A758B6B1E1 /* ProgressStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A4479B64D1F225FC84C1C1B38702D9A6 /* ProgressStore.swift */; };
+		57FBC4A1C3BD6A6D3F75B98F337163B2 /* SolvePuzzleUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F9D73EA379350392AC3BF5C731F023 /* SolvePuzzleUITests.swift */; };
+		645C4F882F7AFDDBCE2112631C8007CF /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4D7941117E254E928DC7CC59D5CED175 /* Foundation.framework */; };
+		75259645855B7C96F332A1CC786F992F /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 520E26BED72405EF64B5A77252C807F7 /* Assets.xcassets */; };
+		7ED76AC9956CCF3608010D1FE2E02E54 /* XiangqiKit in Frameworks */ = {isa = PBXBuildFile; productRef = 80BB5D03ADCEB8075EE15836867FFA3E /* XiangqiKit */; };
+		8A019F936634E1BCAC7A874A6C1F8FF2 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2233DE67ADD8471B41660E0F7D070B3E /* BoardView.swift */; };
+		B1FB12B870219BF800C1F9A767A0665B /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 857D82306C7FB30246980999EAAABFD6 /* Theme.swift */; };
+		BC5100F9B70F0B115FC890B0FF56EE76 /* PuzzleModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBCEDA3CE95090AFC0937D45718DE257 /* PuzzleModel.swift */; };
+		C13C032668BAEF09980DA1ADDD41213D /* PuzzleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 041C1555A660FEEE2F75A39CF2D2964F /* PuzzleView.swift */; };
+		E63AC960D0B4A9B585E069EEDD4588CB /* XiangqiKit in Frameworks */ = {isa = PBXBuildFile; productRef = 512D6F5CE70AF41DE7AAEFEC549791C8 /* XiangqiKit */; };
+		E6E781A80C55249907CF3ED35FC9BE4B /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF64B060128C3689EBA0459E8731C863 /* HomeView.swift */; };
+		FD55947DC2A550785DA119F65213CF7E /* XiangqiPuzzlesApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D3CC1C2DEF6281B8C36E834ED0867AF /* XiangqiPuzzlesApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		411ED56CBD1B74E89EDC34B287709D79 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 8C597578F912B7AEBD1F0A5F52D2359B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 0B0EAF15E4BB64107F8C86F71C881897;
+			remoteInfo = XiangqiPuzzles;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		041C1555A660FEEE2F75A39CF2D2964F /* PuzzleView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PuzzleView.swift; sourceTree = "<group>"; };
+		0535E1CE3BCCB7DE78D23747E13BB816 /* XiangqiPuzzles.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = XiangqiPuzzles.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2233DE67ADD8471B41660E0F7D070B3E /* BoardView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
+		4D7941117E254E928DC7CC59D5CED175 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		520E26BED72405EF64B5A77252C807F7 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		62F9D73EA379350392AC3BF5C731F023 /* SolvePuzzleUITests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SolvePuzzleUITests.swift; sourceTree = "<group>"; };
+		7D3CC1C2DEF6281B8C36E834ED0867AF /* XiangqiPuzzlesApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = XiangqiPuzzlesApp.swift; sourceTree = "<group>"; };
+		857D82306C7FB30246980999EAAABFD6 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A4479B64D1F225FC84C1C1B38702D9A6 /* ProgressStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ProgressStore.swift; sourceTree = "<group>"; };
+		AF64B060128C3689EBA0459E8731C863 /* HomeView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		B95348F482BA4FAA46F8419B26D86D4E /* RulesView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RulesView.swift; sourceTree = "<group>"; };
+		BBCEDA3CE95090AFC0937D45718DE257 /* PuzzleModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PuzzleModel.swift; sourceTree = "<group>"; };
+		DAB73F70BBC33B1656EC5F6D83B90785 /* XiangqiPuzzlesUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = XiangqiPuzzlesUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		90AA78D9184D3AB6631FFA1C12E5214F /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				645C4F882F7AFDDBCE2112631C8007CF /* Foundation.framework in Frameworks */,
+				7ED76AC9956CCF3608010D1FE2E02E54 /* XiangqiKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BFF6B4DC16F862E292E7939B7F341D03 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2D592AE38B7DD885D1A40475B9E9B1CA /* Foundation.framework in Frameworks */,
+				E63AC960D0B4A9B585E069EEDD4588CB /* XiangqiKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		048667FFDD2645F6C45CAD4361F0B5CD /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				A4479B64D1F225FC84C1C1B38702D9A6 /* ProgressStore.swift */,
+				BBCEDA3CE95090AFC0937D45718DE257 /* PuzzleModel.swift */,
+			);
+			name = Model;
+			path = Model;
+			sourceTree = "<group>";
+		};
+		06AB2DAD73331C2BA3B2CE2AF0C776D0 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				2233DE67ADD8471B41660E0F7D070B3E /* BoardView.swift */,
+				AF64B060128C3689EBA0459E8731C863 /* HomeView.swift */,
+				041C1555A660FEEE2F75A39CF2D2964F /* PuzzleView.swift */,
+				B95348F482BA4FAA46F8419B26D86D4E /* RulesView.swift */,
+			);
+			name = Views;
+			path = Views;
+			sourceTree = "<group>";
+		};
+		0ADDBCDAC8C6CEC456C2477F9D406C02 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				520E26BED72405EF64B5A77252C807F7 /* Assets.xcassets */,
+				048667FFDD2645F6C45CAD4361F0B5CD /* Model */,
+				857D82306C7FB30246980999EAAABFD6 /* Theme.swift */,
+				06AB2DAD73331C2BA3B2CE2AF0C776D0 /* Views */,
+				7D3CC1C2DEF6281B8C36E834ED0867AF /* XiangqiPuzzlesApp.swift */,
+			);
+			name = App;
+			path = App;
+			sourceTree = "<group>";
+		};
+		0CE4A62A130452EDBE76FF3E8D3B0E21 /* UITests */ = {
+			isa = PBXGroup;
+			children = (
+				62F9D73EA379350392AC3BF5C731F023 /* SolvePuzzleUITests.swift */,
+			);
+			name = UITests;
+			path = UITests;
+			sourceTree = "<group>";
+		};
+		26B38DEF7F3BB232779F0469433A908E = {
+			isa = PBXGroup;
+			children = (
+				2F287B9F92C57D7EB4DCF1BCE8E7C57E /* Products */,
+				84A276F8A2A52760864FE7E646A39737 /* Frameworks */,
+				0ADDBCDAC8C6CEC456C2477F9D406C02 /* App */,
+				0CE4A62A130452EDBE76FF3E8D3B0E21 /* UITests */,
+			);
+			sourceTree = "<group>";
+		};
+		2F287B9F92C57D7EB4DCF1BCE8E7C57E /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				0535E1CE3BCCB7DE78D23747E13BB816 /* XiangqiPuzzles.app */,
+				DAB73F70BBC33B1656EC5F6D83B90785 /* XiangqiPuzzlesUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		455C60018FB325A52D1A5E8D6AFF6968 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				4D7941117E254E928DC7CC59D5CED175 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		84A276F8A2A52760864FE7E646A39737 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				455C60018FB325A52D1A5E8D6AFF6968 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		0B0EAF15E4BB64107F8C86F71C881897 /* XiangqiPuzzles */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 46D24AAE5CB5E432BD4343AC0E0250E0 /* Build configuration list for PBXNativeTarget "XiangqiPuzzles" */;
+			buildPhases = (
+				F8C40907877A27CB3437F93C9B71391C /* Sources */,
+				BFF6B4DC16F862E292E7939B7F341D03 /* Frameworks */,
+				41BC02BF77EA6A1F192407711A1E96A6 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = XiangqiPuzzles;
+			packageProductDependencies = (
+				512D6F5CE70AF41DE7AAEFEC549791C8 /* XiangqiKit */,
+			);
+			productName = XiangqiPuzzles;
+			productReference = 0535E1CE3BCCB7DE78D23747E13BB816 /* XiangqiPuzzles.app */;
+			productType = "com.apple.product-type.application";
+		};
+		8A23983751ECD8AAEB519AA651D2FCD0 /* XiangqiPuzzlesUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F025EF4890E5BFAB2A90D5C62085AD11 /* Build configuration list for PBXNativeTarget "XiangqiPuzzlesUITests" */;
+			buildPhases = (
+				1FF89601A8142302EF1A1EBC39C809B0 /* Sources */,
+				90AA78D9184D3AB6631FFA1C12E5214F /* Frameworks */,
+				9DD2F63E0655C7BE39B1897E394525D5 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				069EAB39A802371E9FB3404564714061 /* PBXTargetDependency */,
+			);
+			name = XiangqiPuzzlesUITests;
+			packageProductDependencies = (
+				80BB5D03ADCEB8075EE15836867FFA3E /* XiangqiKit */,
+			);
+			productName = XiangqiPuzzlesUITests;
+			productReference = DAB73F70BBC33B1656EC5F6D83B90785 /* XiangqiPuzzlesUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		8C597578F912B7AEBD1F0A5F52D2359B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = D2C197D189FA0A924BF934E116D3862B /* Build configuration list for PBXProject "XiangqiPuzzles" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 26B38DEF7F3BB232779F0469433A908E;
+			minimizedProjectReferenceProxies = 0;
+			packageReferences = (
+				00F470119AFF7D5B6704B0D077BA96DE /* XCLocalSwiftPackageReference "XiangqiKit" */,
+			);
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 2F287B9F92C57D7EB4DCF1BCE8E7C57E /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0B0EAF15E4BB64107F8C86F71C881897 /* XiangqiPuzzles */,
+				8A23983751ECD8AAEB519AA651D2FCD0 /* XiangqiPuzzlesUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		41BC02BF77EA6A1F192407711A1E96A6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				75259645855B7C96F332A1CC786F992F /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9DD2F63E0655C7BE39B1897E394525D5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		1FF89601A8142302EF1A1EBC39C809B0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				57FBC4A1C3BD6A6D3F75B98F337163B2 /* SolvePuzzleUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F8C40907877A27CB3437F93C9B71391C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				398A763717914C7DDDC323A758B6B1E1 /* ProgressStore.swift in Sources */,
+				BC5100F9B70F0B115FC890B0FF56EE76 /* PuzzleModel.swift in Sources */,
+				B1FB12B870219BF800C1F9A767A0665B /* Theme.swift in Sources */,
+				8A019F936634E1BCAC7A874A6C1F8FF2 /* BoardView.swift in Sources */,
+				E6E781A80C55249907CF3ED35FC9BE4B /* HomeView.swift in Sources */,
+				C13C032668BAEF09980DA1ADDD41213D /* PuzzleView.swift in Sources */,
+				0BEA9EA7F7CC44AB2B257DD6A08397BE /* RulesView.swift in Sources */,
+				FD55947DC2A550785DA119F65213CF7E /* XiangqiPuzzlesApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		069EAB39A802371E9FB3404564714061 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = XiangqiPuzzles;
+			target = 0B0EAF15E4BB64107F8C86F71C881897 /* XiangqiPuzzles */;
+			targetProxy = 411ED56CBD1B74E89EDC34B287709D79 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		313A40435DFF8C93F72A2660764032EA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.tomdiethe.xiangqi-puzzles.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = XiangqiPuzzles;
+			};
+			name = Debug;
+		};
+		31AA7E4FC0B0B8C68AAFD042E1B5A270 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Xiangqi Puzzles";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.tomdiethe.xiangqi-puzzles";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		3960B6CC027AAF3267946147CD529A02 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		471F8B47C596636519156C7D4DAF9885 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		E9124E27651FACA0B0EE938EA2EAAD7D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.tomdiethe.xiangqi-puzzles.uitests";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = XiangqiPuzzles;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		FD218DCD7F5DDEF8FF138307F72A9D8C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = "";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "Xiangqi Puzzles";
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.tomdiethe.xiangqi-puzzles";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		46D24AAE5CB5E432BD4343AC0E0250E0 /* Build configuration list for PBXNativeTarget "XiangqiPuzzles" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				31AA7E4FC0B0B8C68AAFD042E1B5A270 /* Release */,
+				FD218DCD7F5DDEF8FF138307F72A9D8C /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D2C197D189FA0A924BF934E116D3862B /* Build configuration list for PBXProject "XiangqiPuzzles" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				471F8B47C596636519156C7D4DAF9885 /* Debug */,
+				3960B6CC027AAF3267946147CD529A02 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F025EF4890E5BFAB2A90D5C62085AD11 /* Build configuration list for PBXNativeTarget "XiangqiPuzzlesUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9124E27651FACA0B0EE938EA2EAAD7D /* Release */,
+				313A40435DFF8C93F72A2660764032EA /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		00F470119AFF7D5B6704B0D077BA96DE /* XCLocalSwiftPackageReference "XiangqiKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = XiangqiKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		512D6F5CE70AF41DE7AAEFEC549791C8 /* XiangqiKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00F470119AFF7D5B6704B0D077BA96DE /* XCLocalSwiftPackageReference "XiangqiKit" */;
+			productName = XiangqiKit;
+		};
+		80BB5D03ADCEB8075EE15836867FFA3E /* XiangqiKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 00F470119AFF7D5B6704B0D077BA96DE /* XCLocalSwiftPackageReference "XiangqiKit" */;
+			productName = XiangqiKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 8C597578F912B7AEBD1F0A5F52D2359B /* Project object */;
+}

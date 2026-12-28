@@ -9,6 +9,7 @@ Random collection of scripts and other stuff, mostly for streaming bullet chess.
 | [`hr-overlay/`](hr-overlay) | Heart-rate overlay for OBS, with a lichess / chess.com scoreboard (also built into Lichess Desk) |
 | [`lichess-desk/`](lichess-desk) | Lichess Desk: a small Mac app around lichess.org, made for streaming, with heart rate built in |
 | [`userscripts/`](userscripts) | Tampermonkey scripts: board tint as your clock runs down, auto-queen |
+| [`xiangqi-puzzles/`](xiangqi-puzzles) | iPhone app of Chinese chess (xiangqi) checkmate puzzles |
 
 Also: [**Don't Blunder??**](#dont-blunder-separate-repo), a puzzle trainer built from real players' blunders
 ([play it](https://don-t-blunder.vercel.app), [source](https://github.com/tdiethe/Don-t-Blunder-)).
