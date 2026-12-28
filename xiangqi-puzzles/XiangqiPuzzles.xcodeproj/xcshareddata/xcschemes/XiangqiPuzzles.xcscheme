@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0B0EAF15E4BB64107F8C86F71C881897"
+               BlueprintIdentifier = "C5BB3045951FBDBF9FD2AE1D9F836103"
                BuildableName = "XiangqiPuzzles.app"
                BlueprintName = "XiangqiPuzzles"
                ReferencedContainer = "container:XiangqiPuzzles.xcodeproj">

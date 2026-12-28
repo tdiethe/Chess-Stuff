@@ -27,8 +27,10 @@ end
 def add(group, dir, target)
   Dir.children(dir).sort.each do |name|
     full = File.join(dir, name)
-    if name.end_with?('.xcassets')
-      target.resources_build_phase.add_file_reference(group.new_file(name))
+    if name.end_with?('.xcassets', '.xcprivacy')
+      file = group.new_file(name)
+      file.last_known_file_type = 'text.xml' if name.end_with?('.xcprivacy')
+      target.resources_build_phase.add_file_reference(file)
     elsif File.directory?(full)
       add(group.new_group(name, name), full, target)
     elsif name.end_with?('.swift')
