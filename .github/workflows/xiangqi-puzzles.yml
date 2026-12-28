@@ -10,17 +10,17 @@ concurrency:
 jobs:
   rules:
     name: Rules, solver and puzzles
-    runs-on: macos-15
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: swift test --package-path xiangqi-puzzles/XiangqiKit
   app:
     name: Build and UI test
     runs-on: macos-15
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build and solve a puzzle in the simulator
         working-directory: xiangqi-puzzles
         run: |
