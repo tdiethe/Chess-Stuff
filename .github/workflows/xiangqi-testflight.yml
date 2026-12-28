@@ -1,0 +1,76 @@
+# Builds Xiangqi Puzzles and uploads it to TestFlight. Setup: xiangqi-puzzles/README.md
+name: Xiangqi TestFlight
+on:
+  push:
+    tags: ["xiangqi-v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: xiangqi-testflight
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: xiangqi-puzzles
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Check secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          missing=0
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set"; missing=1; fi
+          done
+          exit $missing
+
+      - name: Test rules and puzzles
+        run: swift test --package-path XiangqiKit
+
+      # Unsigned here; the export step signs with Apple's cloud-managed distribution certificate,
+      # so no certificate or registered device is needed on the runner.
+      - name: Archive
+        run: |
+          build="$(date -u +%Y%m%d).$((10#$(date -u +%H%M)))"
+          echo "::notice::Build number $build"
+          xcodebuild archive -project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION="$build"
+
+      - name: Sign and upload
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          key="$RUNNER_TEMP/AuthKey.p8"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
+          options="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$options"
+          plutil -insert method -string app-store-connect "$options"
+          plutil -insert destination -string upload "$options"
+          plutil -insert signingStyle -string automatic "$options"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$options"
+          plutil -insert testFlightInternalTestingOnly -bool YES "$options"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$options" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates -authenticationKeyPath "$key" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/export.log"
+
+      - name: Surface errors
+        if: failure()
+        run: |
+          [ -f "$RUNNER_TEMP/export.log" ] || exit 0
+          grep -iE 'error' "$RUNNER_TEMP/export.log" | sort -u | head -9 | sed 's/^/::error::/'

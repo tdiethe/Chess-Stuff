@@ -17,7 +17,7 @@ jobs:
       - run: swift test --package-path xiangqi-puzzles/XiangqiKit
   app:
     name: Build and UI test
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -28,6 +28,19 @@ jobs:
           device=$(xcrun simctl list devices available | grep -Eo 'iPhone [^(]*\([0-9A-F-]{36}\)' | head -1 | grep -Eo '[0-9A-F-]{36}')
           xcodebuild test -project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles \
             -destination "id=$device" CODE_SIGNING_ALLOWED=NO | tee build.log
+      - name: Archive for a device, as the TestFlight workflow does
+        working-directory: xiangqi-puzzles
+        run: |
+          set -o pipefail
+          archive="$RUNNER_TEMP/App.xcarchive"
+          xcodebuild archive -project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles \
+            -destination 'generic/platform=iOS' -archivePath "$archive" \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=20260101.1 | tee -a build.log
+          app="$archive/Products/Applications/XiangqiPuzzles.app"
+          test -f "$app/PrivacyInfo.xcprivacy"
+          test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = 20260101.1
+          test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.tomdiethe.xiangqi-puzzles
+          echo "::notice::Built with SDK $(plutil -extract DTSDKName raw "$app/Info.plist")"
       - name: Surface errors
         if: failure()
         working-directory: xiangqi-puzzles
