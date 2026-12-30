@@ -24,7 +24,7 @@ jobs:
         run: ruby xiangqi-puzzles/Tools/check_app_store_access.rb
   upload:
     needs: check
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
     defaults:
       run:

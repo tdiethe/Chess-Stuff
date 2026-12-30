@@ -17,7 +17,7 @@ jobs:
       - run: swift test --package-path xiangqi-puzzles/XiangqiKit
   app:
     name: Build and UI test
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
@@ -40,6 +40,9 @@ jobs:
           test -f "$app/PrivacyInfo.xcprivacy"
           test "$(plutil -extract CFBundleVersion raw "$app/Info.plist")" = 20260101.1
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = com.tomdiethe.xiangqi-puzzles
+          # Apple refuses uploads built with an older SDK from April 2027.
+          sdk=$(plutil -extract DTPlatformVersion raw "$app/Info.plist")
+          test "${sdk%%.*}" -ge 27
           echo "::notice::Built with SDK $(plutil -extract DTSDKName raw "$app/Info.plist")"
       - name: Surface errors
         if: failure()
