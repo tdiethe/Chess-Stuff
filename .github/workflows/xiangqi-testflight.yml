@@ -9,7 +9,21 @@ permissions:
 concurrency:
   group: xiangqi-testflight
 jobs:
+  # On Linux, so a wrong secret shows up without waiting for a Mac.
+  check:
+    name: Check Apple access
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: ruby xiangqi-puzzles/Tools/check_app_store_access.rb
   upload:
+    needs: check
     runs-on: macos-26
     timeout-minutes: 45
     defaults:
@@ -17,19 +31,6 @@ jobs:
         working-directory: xiangqi-puzzles
     steps:
       - uses: actions/checkout@v5
-
-      - name: Check secrets
-        env:
-          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
-          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: |
-          missing=0
-          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
-            if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set"; missing=1; fi
-          done
-          exit $missing
 
       - name: Test rules and puzzles
         run: swift test --package-path XiangqiKit
@@ -52,6 +53,10 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
           set -o pipefail
+          # Pasted secrets can pick up a stray space or newline.
+          for name in ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            printf -v "$name" '%s' "$(tr -d '[:space:]' <<< "${!name}")"
+          done
           key="$RUNNER_TEMP/AuthKey.p8"
           trap 'rm -f "$key"' EXIT
           (umask 077; printf '%s\n' "$ASC_KEY_P8" > "$key")
