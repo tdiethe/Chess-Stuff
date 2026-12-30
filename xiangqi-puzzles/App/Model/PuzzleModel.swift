@@ -26,7 +26,11 @@ final class PuzzleModel {
     private(set) var selected: Square?
     private(set) var targets: Set<Square> = []
     private(set) var lastMove: Move?
+    /// The piece to move, then the whole move once the player asks again.
     private(set) var hint: Move?
+    private(set) var hintShowsTarget = false
+    /// How Black got out of the last wrong check.
+    private(set) var escape: String?
     private(set) var feedback = Feedback.none
     private(set) var isBusy = false
     private(set) var moveList: [MoveNotation] = []
@@ -81,11 +85,16 @@ final class PuzzleModel {
     func showHint() {
         guard !isBusy, !isFinished else { return }
         neededHelp = true
+        if hint != nil {
+            hintShowsTarget = true
+            return
+        }
         deselect()
         let session = session
         run {
             let move = await Task.detached { session.hint() }.value
             guard !Task.isCancelled else { return }
+            self.feedback = .none
             self.hint = move
         }
     }
@@ -109,9 +118,9 @@ final class PuzzleModel {
     // MARK: Internals
 
     private func play(_ move: Move) {
-        hint = nil
+        clearHint()
         feedback = .none
-        let before = (position: position, tokens: tokens, last: lastMove)
+        let before = (position: position, tokens: tokens, last: lastMove, moves: moveList.count)
         show(move)
         let start = session
         run {
@@ -137,10 +146,21 @@ final class PuzzleModel {
                 self.feedback = .keepGoing
             case .notCheck, .tooSlow, .illegal:
                 self.mistakes += 1
-                self.feedback = outcome == .notCheck ? .notCheck : .tooSlow
-                try? await Task.sleep(for: .seconds(0.7))
+                self.escape = nil
+                if case .tooSlow(let reply) = outcome {
+                    // Play Black's answer, so it is clear why the check fails.
+                    try? await Task.sleep(for: .seconds(0.6))
+                    guard !Task.isCancelled else { return }
+                    self.escape = self.position.describeEscape(reply)
+                    self.feedback = .tooSlow
+                    self.show(reply)
+                    try? await Task.sleep(for: .seconds(1.6))
+                } else {
+                    self.feedback = .notCheck
+                    try? await Task.sleep(for: .seconds(0.9))
+                }
                 guard !Task.isCancelled else { return }
-                self.moveList.removeLast()
+                self.moveList.removeLast(self.moveList.count - before.moves)
                 self.position = before.position
                 self.lastMove = before.last
                 withAnimation(.snappy) { self.tokens = before.tokens }
@@ -178,9 +198,14 @@ final class PuzzleModel {
 
     private func clearMoves() {
         deselect()
-        hint = nil
+        clearHint()
         lastMove = nil
         moveList = []
+    }
+
+    private func clearHint() {
+        hint = nil
+        hintShowsTarget = false
     }
 
     private func deselect() {

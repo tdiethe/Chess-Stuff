@@ -3,7 +3,7 @@ import XiangqiKit
 
 struct BoardView: View {
     let model: PuzzleModel
-    @AppStorage("showLetters") private var showLetters = false
+    @AppStorage("showLetters") private var showLetters = true
 
     var body: some View {
         GeometryReader { proxy in
@@ -47,7 +47,7 @@ struct BoardView: View {
         }
         if let move = model.hint {
             ring(move.from, Theme.hint, cell)
-            ring(move.to, Theme.hint, cell)
+            if model.hintShowsTarget { ring(move.to, Theme.hint, cell) }
         }
         if let general = model.checkedGeneral {
             Circle()

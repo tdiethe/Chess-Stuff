@@ -74,17 +74,48 @@ final class PuzzleTests: XCTestCase {
         let checks = MateSolver.checkingMoves(start)
         let wrongCheck = try XCTUnwrap(checks.first { $0.description != puzzle.solution[0] })
         let quiet = try XCTUnwrap(start.legalMoves().first { !checks.contains($0) })
-        XCTAssertEqual(session.attempt(wrongCheck), .tooSlow)
+        guard case .tooSlow(let reply) = session.attempt(wrongCheck) else { return XCTFail("should be too slow") }
+        XCTAssertTrue(start.playing(wrongCheck).isLegal(reply))
         XCTAssertEqual(session.attempt(quiet), .notCheck)
         XCTAssertEqual(session.attempt(Move(ucci: "a0i9")!), .illegal)
         XCTAssertEqual(session.position, start)
         XCTAssertEqual(session.movesLeft, 2)
     }
 
-    func testDailyVisitsEveryPuzzleOnce() {
-        let count = PuzzleLibrary.all.count
-        let ids = (0..<count).compactMap { PuzzleLibrary.daily(dayNumber: 20_000 + $0)?.id }
-        XCTAssertEqual(Set(ids).count, count)
+    func testDailyVisitsItsWholePoolOnce() {
+        let pool = PuzzleLibrary.dailyPool
+        let days = (0..<pool.count).compactMap { PuzzleLibrary.daily(dayNumber: 20_000 + $0) }
+        XCTAssertEqual(Set(days.map(\.id)).count, pool.count)
+        XCTAssertTrue(days.allSatisfy { $0.mateIn <= 2 })
+    }
+
+    func testStartersAreSmallAndComeFirst() throws {
+        let level = try XCTUnwrap(PuzzleLibrary.levels.first)
+        XCTAssertEqual(level.id, 0)
+        XCTAssertEqual(level.puzzles.count, 30)
+        XCTAssertEqual(PuzzleLibrary.levels.map(\.id), [0, 1, 2, 3, 4, 5])
+        XCTAssertFalse(PuzzleLibrary.puzzles(mateIn: 1).contains(where: \.isStarter))
+        for puzzle in level.puzzles {
+            let position = try XCTUnwrap(Position(fen: puzzle.fen))
+            XCTAssertLessThanOrEqual(Square.all.filter { position[$0] != nil }.count, 8, puzzle.id)
+            // A beginner may win any way they like, so nothing but the solution may end the game.
+            XCTAssertEqual(position.legalMoves().filter { position.playing($0).isLost }.map(\.description),
+                           puzzle.solution, puzzle.id)
+        }
+    }
+
+    func testEscapeDescriptions() throws {
+        func describe(_ fen: String, _ reply: String) throws -> String {
+            let position = try XCTUnwrap(Position(fen: fen))
+            let move = try XCTUnwrap(Move(ucci: reply))
+            XCTAssertTrue(position.isInCheck(.black) && position.isLegal(move), fen)
+            return position.describeEscape(move)
+        }
+        XCTAssertEqual(try describe("4k4/9/9/4R4/9/9/9/9/9/3K5 b", "e9f9"), "Black's General steps to safety")
+        XCTAssertEqual(try describe("4k4/4R4/9/9/9/9/9/9/9/3K5 b", "e9e8"), "Black's General takes your Chariot")
+        XCTAssertEqual(try describe("3ak4/9/9/4R4/9/9/9/9/9/3K5 b", "d9e8"), "Black's Advisor blocks the check")
+        XCTAssertEqual(try describe("4k4/4n4/9/4C4/9/9/9/9/9/3K5 b", "e8g7"),
+                       "Black's Horse moves away, so your Cannon has nothing to jump")
     }
 
     func testStreak() {

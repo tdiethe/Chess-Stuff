@@ -5,7 +5,7 @@ struct PuzzleView: View {
     @Environment(ProgressStore.self) private var progress
     @State private var model: PuzzleModel
     @State private var showingRules = false
-    @AppStorage("showPieceNames") private var showPieceNames = false
+    @AppStorage("showPieceNames") private var showPieceNames = true
     private let dailyDay: Int?
 
     init(puzzle: Puzzle, dailyDay: Int? = nil) {
@@ -32,7 +32,7 @@ struct PuzzleView: View {
         }
         .padding(.horizontal, 12)
         .padding(.bottom, 8)
-        .navigationTitle(dailyDay == nil ? "Puzzle \(number)" : "Daily puzzle")
+        .navigationTitle(dailyDay == nil ? title : "Daily puzzle")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             Button("How to play", systemImage: "questionmark.circle") { showingRules = true }
@@ -52,10 +52,10 @@ struct PuzzleView: View {
 
     private var selectedKind: PieceKind? { model.selected.flatMap { model.position[$0]?.kind } }
 
-    private var number: String {
-        let level = PuzzleLibrary.puzzles(mateIn: model.puzzle.mateIn)
-        let place = (level.firstIndex(of: model.puzzle) ?? 0) + 1
-        return "\(model.puzzle.mateIn)–\(place)"
+    private var title: String {
+        guard let level = PuzzleLibrary.level(of: model.puzzle),
+              let place = level.puzzles.firstIndex(of: model.puzzle) else { return "Puzzle" }
+        return level.id == 0 ? "First steps \(place + 1)" : "Puzzle \(level.id)–\(place + 1)"
     }
 
     private var header: some View {
@@ -69,14 +69,14 @@ struct PuzzleView: View {
                 .foregroundStyle(.secondary)
         }
         .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, minHeight: 48)
+        .frame(maxWidth: .infinity, minHeight: 88, alignment: .top)
     }
 
     private var headline: String {
         switch model.feedback {
         case .none, .keepGoing: "Red to move · mate in \(model.movesLeft)"
         case .notCheck: "That isn't check"
-        case .tooSlow: "Black survives that"
+        case .tooSlow: "Black escapes"
         case .solved: "Solved"
         case .solutionShown: "Solution"
         }
@@ -91,12 +91,16 @@ struct PuzzleView: View {
     }
 
     private var detail: String {
-        switch model.feedback {
-        case .none: "Every Red move must give check"
+        if let hint = model.hint, let piece = model.position[hint.from] {
+            return model.hintShowsTarget ? "Move the \(piece.kind.englishName) to the marked square"
+                : "Look at the \(piece.kind.englishName)"
+        }
+        return switch model.feedback {
+        case .none: model.puzzle.isStarter ? model.puzzle.pattern.prompt : "Every Red move must give check"
         case .keepGoing: "Good move. Keep checking"
         case .notCheck: "Every Red move must give check"
-        case .tooSlow: "Look for a different check"
-        case .solved, .solutionShown: model.puzzle.pattern.title
+        case .tooSlow: model.escape ?? "Look for a different check"
+        case .solved, .solutionShown: "\(model.puzzle.pattern.title)\n\(model.puzzle.pattern.explanation)"
         }
     }
 
@@ -132,8 +136,8 @@ struct PuzzleView: View {
                     .buttonStyle(.borderedProminent)
                 }
             } else {
-                Button("Hint", systemImage: "lightbulb") { model.showHint() }
-                    .disabled(model.isBusy)
+                Button(model.hint == nil ? "Hint" : "Show move", systemImage: "lightbulb") { model.showHint() }
+                    .disabled(model.isBusy || model.hintShowsTarget)
                 Spacer()
                 Button("Solution", systemImage: "eye") { model.showSolution() }
                     .disabled(model.isBusy)

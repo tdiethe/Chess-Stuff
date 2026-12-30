@@ -15,6 +15,34 @@ public enum MatePattern: String, Codable, Sendable, CaseIterable {
         }
     }
 
+    /// What a beginner should look for.
+    public var prompt: String {
+        switch self {
+        case .doubleCannon: "Use both Cannons together"
+        case .horseCannon: "Use the Cannon and Horse together"
+        case .doubleCheck: "Give check with two pieces at once"
+        case .chariot: "Mate with the Chariot"
+        case .horse: "Mate with the Horse"
+        case .cannon: "Mate with the Cannon. It needs a piece to jump"
+        case .soldier: "Mate with the Soldier"
+        case .general: "Use your General's open file"
+        }
+    }
+
+    /// Why the final position is mate.
+    public var explanation: String {
+        switch self {
+        case .doubleCannon: "The front Cannon is the piece the back one jumps, and Black can't break the line."
+        case .horseCannon: "The Cannon jumps the Horse, which also guards squares next to the General."
+        case .doubleCheck: "Two pieces give check at once, and no single move answers both."
+        case .chariot: "The General has no safe step off the line, and nothing can block or take the Chariot."
+        case .horse: "The General has no safe step, and nothing can block or take the Horse."
+        case .cannon: "The Cannon jumps one piece to give check, and Black can't break the line."
+        case .soldier: "The General has no safe step, and the Soldier can't be taken safely."
+        case .general: "The two Generals may not face each other on an open file."
+        }
+    }
+
     /// Classifies a position in which the side to move has been checkmated.
     public init?(mated position: Position) {
         guard position.isCheckmate else { return nil }

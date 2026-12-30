@@ -46,7 +46,7 @@ final class SolvePuzzleUITests: XCTestCase {
         let puzzle = try XCTUnwrap(PuzzleLibrary.puzzles(mateIn: 2).first)
         let first = try XCTUnwrap(Move(ucci: puzzle.solution[0]))
         for (name, options) in [
-            ("light", ["-appearance", "light"]),
+            ("light", ["-appearance", "light", "-showLetters", "NO", "-showPieceNames", "NO"]),
             ("dark-names", ["-appearance", "dark", "-showLetters", "YES", "-showPieceNames", "YES"]),
         ] {
             let app = XCUIApplication()
@@ -63,6 +63,40 @@ final class SolvePuzzleUITests: XCTestCase {
             save("\(name)-selected", app)
             app.terminate()
         }
+    }
+
+    /// First beginner puzzle: both hints, a check that fails, then the solution.
+    @MainActor
+    func testFirstSteps() throws {
+        continueAfterFailure = false
+        let puzzle = try XCTUnwrap(PuzzleLibrary.levels.first?.puzzles.first)
+        let start = try XCTUnwrap(PuzzleSession(puzzle)).position
+        let solution = try XCTUnwrap(Move(ucci: puzzle.solution[0]))
+        let failing = try XCTUnwrap(MateSolver.checkingMoves(start).first { $0 != solution })
+
+        let app = XCUIApplication()
+        app.launch()
+        app.descendants(matching: .any)["level-0"].firstMatch.tap()
+        app.descendants(matching: .any)["puzzle-\(puzzle.id)"].firstMatch.tap()
+        let status = app.staticTexts["status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+
+        app.buttons["Hint"].tap()
+        XCTAssertTrue(app.buttons["Show move"].waitForExistence(timeout: 10))
+        app.buttons["Show move"].tap()
+        save("first-steps-hint", app)
+
+        play(failing, in: app)
+        wait(for: status, toRead: "Black escapes")
+        save("first-steps-escape", app)
+        let origin = app.buttons["square-\(solution.description.prefix(2))"]
+        expectation(for: NSPredicate(format: "label CONTAINS 'Red'"), evaluatedWith: origin)
+        waitForExpectations(timeout: 10)
+        sleep(1)
+
+        play(solution, in: app)
+        wait(for: status, toRead: "Solved")
+        save("first-steps-solved", app)
     }
 
     @MainActor

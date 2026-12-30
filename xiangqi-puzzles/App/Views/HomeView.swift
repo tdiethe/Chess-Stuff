@@ -3,14 +3,14 @@ import XiangqiKit
 
 enum Route: Hashable {
     case daily(day: Int)
-    case level(Int)
+    case level(PuzzleLevel)
     case puzzle(Puzzle)
 }
 
 struct HomeView: View {
     @Environment(ProgressStore.self) private var progress
-    @AppStorage("showLetters") private var showLetters = false
-    @AppStorage("showPieceNames") private var showPieceNames = false
+    @AppStorage("showLetters") private var showLetters = true
+    @AppStorage("showPieceNames") private var showPieceNames = true
     @AppStorage("appearance") private var appearance = Appearance.system
     @State private var showingRules = false
     @State private var confirmingReset = false
@@ -22,9 +22,9 @@ struct HomeView: View {
                     NavigationLink(value: Route.daily(day: ProgressStore.today)) { dailyRow }
                 }
                 Section("Levels") {
-                    ForEach(PuzzleLibrary.levels, id: \.self) { level in
+                    ForEach(PuzzleLibrary.levels) { level in
                         NavigationLink(value: Route.level(level)) { levelRow(level) }
-                            .accessibilityIdentifier("level-\(level)")
+                            .accessibilityIdentifier("level-\(level.id)")
                     }
                 }
                 Section {
@@ -78,29 +78,34 @@ struct HomeView: View {
         return streak > 0 ? "\(days) to keep" : "Mate Black by continuous check"
     }
 
-    private func levelRow(_ level: Int) -> some View {
-        let puzzles = PuzzleLibrary.puzzles(mateIn: level)
-        let solved = progress.solvedCount(in: puzzles)
+    private func levelRow(_ level: PuzzleLevel) -> some View {
+        let solved = progress.solvedCount(in: level.puzzles)
         return HStack {
-            Text("Mate in \(level)")
+            VStack(alignment: .leading, spacing: 2) {
+                Text(level.title)
+                if level.id == 0 {
+                    Text("New to Chinese chess? Start here: one move, only a few pieces")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+            }
             Spacer()
-            Text("\(solved)/\(puzzles.count)")
+            Text("\(solved)/\(level.puzzles.count)")
                 .foregroundStyle(.secondary)
                 .monospacedDigit()
-                .accessibilityLabel("\(solved) of \(puzzles.count) solved")
+                .accessibilityLabel("\(solved) of \(level.puzzles.count) solved")
         }
     }
 }
 
 struct LevelView: View {
     @Environment(ProgressStore.self) private var progress
-    let level: Int
+    let level: PuzzleLevel
 
     var body: some View {
-        let puzzles = PuzzleLibrary.puzzles(mateIn: level)
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 64), spacing: 12)], spacing: 12) {
-                ForEach(Array(puzzles.enumerated()), id: \.element.id) { i, puzzle in
+                ForEach(Array(level.puzzles.enumerated()), id: \.element.id) { i, puzzle in
                     NavigationLink(value: Route.puzzle(puzzle)) { cell(i + 1, progress.result(for: puzzle)) }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("puzzle-\(puzzle.id)")
@@ -108,7 +113,7 @@ struct LevelView: View {
             }
             .padding()
         }
-        .navigationTitle("Mate in \(level)")
+        .navigationTitle(level.title)
     }
 
     private func cell(_ number: Int, _ result: ProgressStore.Result?) -> some View {

@@ -70,6 +70,11 @@ struct Candidate: Encodable {
     var checks: Int, sacrifices: Int, firstIsCapture: Bool, pieces: Int, game: String
 }
 
+if CommandLine.arguments.dropFirst().first == "simplify" {
+    try simplifyCandidates()
+    exit(0)
+}
+
 let limit = 5
 let seed = UInt64(CommandLine.arguments.dropFirst().first ?? "1") ?? 1
 let deadline = Date().addingTimeInterval(Double(CommandLine.arguments.dropFirst(2).first ?? "50") ?? 50)

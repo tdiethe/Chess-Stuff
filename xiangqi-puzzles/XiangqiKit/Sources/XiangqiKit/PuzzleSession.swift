@@ -6,7 +6,8 @@ public struct PuzzleSession: Sendable {
         /// Legal, but not a check, so it cannot be part of a mate by continuous check.
         case notCheck
         /// A check from which Black escapes, or lasts longer than the puzzle allows.
-        case tooSlow
+        /// The reply is Black's way out.
+        case tooSlow(reply: Move)
         case correct(reply: Move)
         case solved
     }
@@ -36,8 +37,8 @@ public struct PuzzleSession: Sendable {
         }
         guard next.isInCheck(next.sideToMove) else { return .notCheck }
         let solver = MateSolver()
-        guard solver.isLost(next, within: movesLeft - 1),
-              let reply = solver.bestDefence(next, limit: movesLeft - 1) else { return .tooSlow }
+        guard let reply = solver.bestDefence(next, limit: movesLeft - 1) else { return .illegal }
+        guard solver.isLost(next, within: movesLeft - 1) else { return .tooSlow(reply: reply) }
         position = next.playing(reply)
         movesLeft -= 1
         return .correct(reply: reply)
@@ -49,5 +50,32 @@ public struct PuzzleSession: Sendable {
         let solver = MateSolver()
         guard let length = solver.shortestMate(position, limit: movesLeft) else { return nil }
         return solver.winningMoves(position, within: length).first
+    }
+}
+
+extension Position {
+    /// Says in plain words how `reply` answers the check, such as "Black's Advisor blocks the check".
+    /// The side to move must be in check, and `reply` legal.
+    public func describeEscape(_ reply: Move) -> String {
+        guard let piece = self[reply.from] else { return "" }
+        let checkers = checkers(of: sideToMove)
+        if let taken = self[reply.to] {
+            let what = "takes your \(taken.kind.englishName)"
+            return "Black's \(piece.kind.englishName) \(what)"
+        }
+        if piece.kind == .general { return "Black's General steps to safety" }
+        // Leaving the line of a cannon takes away its screen; anything else lands in the way.
+        if let checker = checkers.first, self[checker]?.kind == .cannon,
+           Self.isBetween(reply.from, checker, general(of: sideToMove)),
+           !Self.isBetween(reply.to, checker, general(of: sideToMove)) {
+            return "Black's \(piece.kind.englishName) moves away, so your Cannon has nothing to jump"
+        }
+        return "Black's \(piece.kind.englishName) blocks the check"
+    }
+
+    private static func isBetween(_ s: Square, _ a: Square, _ b: Square) -> Bool {
+        if a.file == b.file { return s.file == a.file && min(a.rank, b.rank) < s.rank && s.rank < max(a.rank, b.rank) }
+        if a.rank == b.rank { return s.rank == a.rank && min(a.file, b.file) < s.file && s.file < max(a.file, b.file) }
+        return false
     }
 }

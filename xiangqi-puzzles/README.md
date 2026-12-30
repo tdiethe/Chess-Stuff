@@ -3,8 +3,10 @@
 An iPhone app (iOS 17+, SwiftUI) of Chinese chess checkmate puzzles. You play Red, and every move
 must give check until Black is mated.
 
-- 80 puzzles, from mate in 1 to mate in 5
-- any move that keeps the mate on is accepted, and Black picks the longest defence
+- 30 beginner puzzles with only a few pieces, one mating idea at a time
+- 80 full-board puzzles, from mate in 1 to mate in 5
+- any move that keeps the mate on is accepted, and Black picks the longest defence; a check that
+  fails is answered on the board, so you can see why
 - daily puzzle with a streak, hints, and solution playback
 - traditional characters on the pieces, with optional letters and piece names for learners
 - light and dark appearance
@@ -63,5 +65,12 @@ swift run -c release --package-path XiangqiKit PuzzleGen 1 60 > /tmp/candidates.
 python3 Tools/select_puzzles.py /tmp/candidates.jsonl > XiangqiKit/Sources/XiangqiKit/Resources/puzzles.json
 ```
 
-This replaces the whole set and reuses the ids (`m2-07`), so saved progress would point at different
-puzzles. The shipped set came from about 1,700 candidates.
+The beginner puzzles are mate-in-1 candidates with every piece that doesn't matter taken away:
+
+```bash
+swift run -c release --package-path XiangqiKit PuzzleGen simplify < /tmp/candidates.jsonl > /tmp/simple.jsonl
+python3 Tools/select_starters.py /tmp/simple.jsonl XiangqiKit/Sources/XiangqiKit/Resources/puzzles.json
+```
+
+Run that second, because `select_puzzles.py` replaces the whole set. Both scripts reuse ids (`m2-07`),
+so saved progress would point at different puzzles. The shipped set came from about 1,700 candidates.
