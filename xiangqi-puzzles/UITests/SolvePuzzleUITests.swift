@@ -40,6 +40,39 @@ final class SolvePuzzleUITests: XCTestCase {
         XCTAssertTrue(app.buttons["Next puzzle"].exists)
     }
 
+    /// Saves pictures of the main screens; the workflow keeps them for looking over by eye.
+    @MainActor
+    func testScreenshots() throws {
+        let puzzle = try XCTUnwrap(PuzzleLibrary.puzzles(mateIn: 2).first)
+        let first = try XCTUnwrap(Move(ucci: puzzle.solution[0]))
+        for (name, options) in [
+            ("light", ["-appearance", "light"]),
+            ("dark-names", ["-appearance", "dark", "-showLetters", "YES", "-showPieceNames", "YES"]),
+        ] {
+            let app = XCUIApplication()
+            app.launchArguments = options
+            app.launch()
+            let level = app.descendants(matching: .any)["level-2"].firstMatch
+            XCTAssertTrue(level.waitForExistence(timeout: 10))
+            save("\(name)-home", app)
+            level.tap()
+            app.descendants(matching: .any)["puzzle-\(puzzle.id)"].firstMatch.tap()
+            XCTAssertTrue(app.staticTexts["status"].waitForExistence(timeout: 10))
+            app.buttons["square-\(first.description.prefix(2))"].tap()
+            sleep(1)
+            save("\(name)-selected", app)
+            app.terminate()
+        }
+    }
+
+    @MainActor
+    private func save(_ name: String, _ app: XCUIApplication) {
+        let attachment = XCTAttachment(screenshot: app.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
+    }
+
     @MainActor
     private func play(_ move: Move, in app: XCUIApplication) {
         app.buttons["square-\(move.description.prefix(2))"].tap()

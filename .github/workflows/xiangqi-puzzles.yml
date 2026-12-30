@@ -27,7 +27,17 @@ jobs:
           set -o pipefail
           device=$(xcrun simctl list devices available | grep -Eo 'iPhone [^(]*\([0-9A-F-]{36}\)' | head -1 | grep -Eo '[0-9A-F-]{36}')
           xcodebuild test -project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles \
+            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
             -destination "id=$device" CODE_SIGNING_ALLOWED=NO | tee build.log
+      - name: Collect screenshots
+        if: always()
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 14
       - name: Archive for a device, as the TestFlight workflow does
         working-directory: xiangqi-puzzles
         run: |

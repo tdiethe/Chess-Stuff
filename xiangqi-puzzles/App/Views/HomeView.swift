@@ -10,6 +10,8 @@ enum Route: Hashable {
 struct HomeView: View {
     @Environment(ProgressStore.self) private var progress
     @AppStorage("showLetters") private var showLetters = false
+    @AppStorage("showPieceNames") private var showPieceNames = false
+    @AppStorage("appearance") private var appearance = Appearance.system
     @State private var showingRules = false
     @State private var confirmingReset = false
 
@@ -27,6 +29,12 @@ struct HomeView: View {
                 }
                 Section {
                     Toggle("Show letters on pieces", isOn: $showLetters)
+                    Toggle("Show piece names below the board", isOn: $showPieceNames)
+                    Picker("Appearance", selection: $appearance) {
+                        ForEach(Appearance.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }
+                }
+                Section {
                     Button("How to play") { showingRules = true }
                     Button("Reset progress", role: .destructive) { confirmingReset = true }
                 }

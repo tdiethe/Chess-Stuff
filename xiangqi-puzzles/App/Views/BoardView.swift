@@ -66,9 +66,11 @@ struct BoardView: View {
 
     private func target(_ square: Square, _ cell: CGFloat) -> some View {
         let captures = model.position[square] != nil
+        let size = captures ? cell * 0.98 : cell * 0.34
         return Circle()
-            .strokeBorder(Theme.hint, lineWidth: captures ? 3 : cell)
-            .frame(width: captures ? cell * 0.96 : cell * 0.28, height: captures ? cell * 0.96 : cell * 0.28)
+            .fill(captures ? Color.clear : Theme.hint)
+            .strokeBorder(captures ? Theme.hint : Color.white.opacity(0.9), lineWidth: captures ? 3.5 : 1.5)
+            .frame(width: size, height: size)
             .position(point(square, cell))
             .allowsHitTesting(false)
     }

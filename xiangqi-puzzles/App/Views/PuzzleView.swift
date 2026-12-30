@@ -5,6 +5,7 @@ struct PuzzleView: View {
     @Environment(ProgressStore.self) private var progress
     @State private var model: PuzzleModel
     @State private var showingRules = false
+    @AppStorage("showPieceNames") private var showPieceNames = false
     private let dailyDay: Int?
 
     init(puzzle: Puzzle, dailyDay: Int? = nil) {
@@ -25,6 +26,7 @@ struct PuzzleView: View {
             header
             BoardView(model: model)
             moves
+            if showPieceNames { PieceNames(highlighted: selectedKind) }
             Spacer(minLength: 0)
             controls
         }
@@ -47,6 +49,8 @@ struct PuzzleView: View {
         .onAppear { connect() }
         .onDisappear { model.stop() }
     }
+
+    private var selectedKind: PieceKind? { model.selected.flatMap { model.position[$0]?.kind } }
 
     private var number: String {
         let level = PuzzleLibrary.puzzles(mateIn: model.puzzle.mateIn)
@@ -81,7 +85,7 @@ struct PuzzleView: View {
     private var headlineColor: Color {
         switch model.feedback {
         case .solved: .green
-        case .notCheck, .tooSlow: Theme.red
+        case .notCheck, .tooSlow: Theme.textRed
         default: .primary
         }
     }
@@ -104,7 +108,7 @@ struct PuzzleView: View {
                         Text(move.chinese).font(.subheadline)
                         Text(move.western).font(.caption.monospaced())
                     }
-                    .foregroundStyle(i.isMultiple(of: 2) ? Theme.red : Color.primary)
+                    .foregroundStyle(i.isMultiple(of: 2) ? Theme.textRed : Color.primary)
                 }
             }
             .padding(.horizontal, 4)
@@ -143,5 +147,35 @@ struct PuzzleView: View {
         model.onSolved = { [progress, dailyDay] clean in
             progress.recordSolved(puzzle, clean: clean, dailyDay: dailyDay)
         }
+    }
+}
+
+/// A key to the characters, with the selected piece picked out.
+private struct PieceNames: View {
+    let highlighted: PieceKind?
+
+    var body: some View {
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
+            ForEach(PieceKind.allCases, id: \.self) { kind in item(kind) }
+        }
+        .accessibilityHidden(true)
+    }
+
+    private func item(_ kind: PieceKind) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 3) {
+                Text(Piece(.red, kind).character).foregroundStyle(Theme.textRed)
+                Text(Piece(.black, kind).character)
+            }
+            .font(.system(.body, design: .serif, weight: .semibold))
+            Text(kind.englishName)
+                .font(.caption)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 3)
+        .background(kind == highlighted ? Theme.hint.opacity(0.25) : Color.clear,
+                    in: RoundedRectangle(cornerRadius: 8))
     }
 }

@@ -6,7 +6,8 @@ must give check until Black is mated.
 - 80 puzzles, from mate in 1 to mate in 5
 - any move that keeps the mate on is accepted, and Black picks the longest defence
 - daily puzzle with a streak, hints, and solution playback
-- traditional characters on the pieces, with optional letters for learners
+- traditional characters on the pieces, with optional letters and piece names for learners
+- light and dark appearance
 - works offline; progress stays on the phone
 
 ## Run it
