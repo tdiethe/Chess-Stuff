@@ -4,6 +4,11 @@ on:
   push:
     tags: ["xiangqi-v*"]
   workflow_dispatch:
+    inputs:
+      status_only:
+        description: Only report what TestFlight has now, without building
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -21,9 +26,13 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: ruby xiangqi-puzzles/Tools/check_app_store_access.rb
+          STATUS_ONLY: ${{ inputs.status_only }}
+        run: |
+          ruby xiangqi-puzzles/Tools/check_app_store_access.rb
+          if [ "$STATUS_ONLY" = true ]; then ruby xiangqi-puzzles/Tools/testflight_status.rb; fi
   upload:
     needs: check
+    if: ${{ !inputs.status_only }}
     runs-on: xcode-27
     timeout-minutes: 45
     defaults:
