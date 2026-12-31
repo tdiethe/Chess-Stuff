@@ -18,7 +18,7 @@ jobs:
   app:
     name: Build and UI test
     runs-on: xcode-27
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: Build and solve a puzzle in the simulator
@@ -26,9 +26,21 @@ jobs:
         run: |
           set -o pipefail
           device=$(xcrun simctl list devices available | grep -Eo 'iPhone [^(]*\([0-9A-F-]{36}\)' | head -1 | grep -Eo '[0-9A-F-]{36}')
+          # If a test stalls, this shows whether the app or the machine is to blame.
+          (while sleep 15; do
+            echo "== $(date -u +%T) $(uptime | sed 's/.*load/load/')"
+            top -l 2 -s 1 -n 6 -o cpu -stats command,cpu,mem | tail -8
+            ps axo rss,%cpu,time,comm | grep 'XiangqiPuzzles.app/XiangqiPuzzles$' | sed 's|/.*/||; s/^/APP /'
+          done) > "$RUNNER_TEMP/usage.log" 2>&1 &
+          trap 'kill %1' EXIT
           xcodebuild test -project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles \
             -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
-            -destination "id=$device" CODE_SIGNING_ALLOWED=NO | tee build.log
+            -destination "id=$device" CODE_SIGNING_ALLOWED=NO \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 240 \
+            -test-iterations 2 | tee build.log
+      - name: Machine usage
+        if: always()
+        run: cat "$RUNNER_TEMP/usage.log"
       - name: Collect screenshots
         if: always()
         run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
