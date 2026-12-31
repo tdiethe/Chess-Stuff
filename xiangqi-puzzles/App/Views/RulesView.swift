@@ -9,7 +9,8 @@ struct RulesView: View {
             List {
                 Section("The puzzles") {
                     Text("You play Red, at the bottom. Checkmate Black in the number of moves shown.")
-                    Text("Every Red move must give check. If more than one move works, any of them is accepted.")
+                    Text("In checkmate puzzles, every Red move must give check. If more than one move works, any of them is accepted.")
+                    Text("In tactics puzzles, you win a piece instead. Those moves don't have to give check.")
                     Text("If your check doesn't work, Black shows you the way out, then you try again.")
                     Text("A star marks a puzzle solved without a mistake or a hint.")
                 }

@@ -100,6 +100,38 @@ final class SolvePuzzleUITests: XCTestCase {
         save("first-steps-solved", app)
     }
 
+    /// The first fork: a wrong move, Black's answer, then the solution.
+    @MainActor
+    func testTactic() throws {
+        continueAfterFailure = false
+        let level = try XCTUnwrap(PuzzleLibrary.tacticLevels.first)
+        let puzzle = try XCTUnwrap(level.puzzles.first)
+        let tactic = try XCTUnwrap(puzzle.tactic)
+        let wrong = try XCTUnwrap(tactic.answers[0].keys.sorted().first.flatMap(Move.init(ucci:)))
+
+        let app = XCUIApplication()
+        app.launch()
+        let row = app.descendants(matching: .any)["level-\(level.id)"].firstMatch
+        for _ in 0..<4 where !(row.exists && row.isHittable) { app.swipeUp() }
+        save("tactics-home", app)
+        row.tap()
+        app.descendants(matching: .any)["puzzle-\(puzzle.id)"].firstMatch.tap()
+        let status = app.staticTexts["status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        save("tactics-start", app)
+
+        play(wrong, in: app)
+        wait(for: status, toRead: "Not this one")
+        save("tactics-wrong", app)
+        sleep(3)
+        for (i, ucci) in puzzle.solution.enumerated() where i % 2 == 0 {
+            play(try XCTUnwrap(Move(ucci: ucci)), in: app)
+            sleep(2)
+        }
+        wait(for: status, toStartWith: "Solved")
+        save("tactics-solved", app)
+    }
+
     @MainActor
     private func save(_ name: String, _ app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())

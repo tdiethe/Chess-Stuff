@@ -21,8 +21,14 @@ struct HomeView: View {
                 Section {
                     NavigationLink(value: Route.daily(day: ProgressStore.today)) { dailyRow }
                 }
-                Section("Levels") {
+                Section("Checkmates") {
                     ForEach(PuzzleLibrary.levels) { level in
+                        NavigationLink(value: Route.level(level)) { levelRow(level) }
+                            .accessibilityIdentifier("level-\(level.id)")
+                    }
+                }
+                Section("Tactics") {
+                    ForEach(PuzzleLibrary.tacticLevels) { level in
                         NavigationLink(value: Route.level(level)) { levelRow(level) }
                             .accessibilityIdentifier("level-\(level.id)")
                     }
@@ -83,8 +89,9 @@ struct HomeView: View {
         return HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(level.title)
-                if level.id == 0 {
-                    Text("New to Chinese chess? Start here: one move, only a few pieces")
+                if let note = level.theme?.summary
+                    ?? (level.id == 0 ? "New to Chinese chess? Start here: one move, only a few pieces" : nil) {
+                    Text(note)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }

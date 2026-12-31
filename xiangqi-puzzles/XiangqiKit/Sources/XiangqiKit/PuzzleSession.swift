@@ -8,6 +8,8 @@ public struct PuzzleSession: Sendable {
         /// A check from which Black escapes, or lasts longer than the puzzle allows.
         /// The reply is Black's way out.
         case tooSlow(reply: Move)
+        /// Tactics only: this keeps the win, but the piece can be won at once.
+        case notYet
         case correct(reply: Move)
         case solved
     }
@@ -29,6 +31,7 @@ public struct PuzzleSession: Sendable {
     public mutating func attempt(_ move: Move) -> Outcome {
         guard !isSolved, position.isLegal(move) else { return .illegal }
         let next = position.playing(move)
+        if let tactic = puzzle.tactic { return attempt(move, next, tactic) }
         if next.isLost {
             position = next
             movesLeft = 0
@@ -44,9 +47,26 @@ public struct PuzzleSession: Sendable {
         return .correct(reply: reply)
     }
 
+    private mutating func attempt(_ move: Move, _ next: Position, _ tactic: Tactic) -> Outcome {
+        let turn = puzzle.mateIn - movesLeft
+        guard move.description == puzzle.solution[turn * 2] else {
+            guard let reply = tactic.answers[turn][move.description].flatMap(Move.init(ucci:)) else { return .notYet }
+            return .tooSlow(reply: reply)
+        }
+        movesLeft -= 1
+        guard movesLeft > 0, let reply = Move(ucci: puzzle.solution[turn * 2 + 1]) else {
+            position = next
+            isSolved = true
+            return .solved
+        }
+        position = next.playing(reply)
+        return .correct(reply: reply)
+    }
+
     /// A correct move from the current position.
     public func hint() -> Move? {
         guard !isSolved else { return nil }
+        if puzzle.tactic != nil { return Move(ucci: puzzle.solution[(puzzle.mateIn - movesLeft) * 2]) }
         let solver = MateSolver()
         guard let length = solver.shortestMate(position, limit: movesLeft) else { return nil }
         return solver.winningMoves(position, within: length).first

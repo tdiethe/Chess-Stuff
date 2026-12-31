@@ -13,13 +13,8 @@ struct PuzzleView: View {
         self.dailyDay = dailyDay
     }
 
-    /// The next puzzle at this level, then the first of the next level.
-    private var nextPuzzle: Puzzle? {
-        guard dailyDay == nil,
-              let i = PuzzleLibrary.all.firstIndex(of: model.puzzle),
-              i + 1 < PuzzleLibrary.all.count else { return nil }
-        return PuzzleLibrary.all[i + 1]
-    }
+    private var nextPuzzle: Puzzle? { dailyDay == nil ? PuzzleLibrary.puzzle(after: model.puzzle) : nil }
+    private var tactic: Tactic? { model.puzzle.tactic }
 
     var body: some View {
         VStack(spacing: 14) {
@@ -42,7 +37,7 @@ struct PuzzleView: View {
             switch new {
             case .solved: .success
             case .notCheck, .tooSlow: .error
-            case .keepGoing: .impact
+            case .keepGoing, .notYet: .impact
             case .none, .solutionShown: nil
             }
         }
@@ -55,6 +50,7 @@ struct PuzzleView: View {
     private var title: String {
         guard let level = PuzzleLibrary.level(of: model.puzzle),
               let place = level.puzzles.firstIndex(of: model.puzzle) else { return "Puzzle" }
+        if level.theme != nil { return "\(level.title) \(place + 1)" }
         return level.id == 0 ? "First steps \(place + 1)" : "Puzzle \(level.id)–\(place + 1)"
     }
 
@@ -74,11 +70,14 @@ struct PuzzleView: View {
 
     private var headline: String {
         switch model.feedback {
-        case .none, .keepGoing: "Red to move · mate in \(model.movesLeft)"
+        case .none, .keepGoing:
+            tactic.map { "Red to move · win \($0.wins == .advisor || $0.wins == .elephant ? "an" : "a") \($0.wins.englishName)" }
+                ?? "Red to move · mate in \(model.movesLeft)"
         case .notCheck: "That isn't check"
-        case .tooSlow: "Black escapes"
-        case .solved: "Solved: \(model.puzzle.pattern.title)"
-        case .solutionShown: "Solution: \(model.puzzle.pattern.title)"
+        case .notYet: "Still winning"
+        case .tooSlow: tactic == nil ? "Black escapes" : "Not this one"
+        case .solved: "Solved: \(ending)"
+        case .solutionShown: "Solution: \(ending)"
         }
     }
 
@@ -96,13 +95,25 @@ struct PuzzleView: View {
                 : "Look at the \(MoveNotation.label(for: piece))"
         }
         return switch model.feedback {
-        case .none: model.puzzle.isStarter ? model.puzzle.pattern.prompt : "Every Red move must give check"
-        case .keepGoing: "Good move. Keep checking"
+        case .none: prompt
+        case .keepGoing: tactic == nil ? "Good move. Keep checking" : "Good move. Now finish it"
+        case .notYet: "But you can win the \(tactic?.wins.englishName ?? "piece") faster"
         case .notCheck: "Every Red move must give check"
         case .tooSlow: model.escape ?? "Look for a different check"
         case .solved, .solutionShown:
-            [model.puzzle.pattern.explanation, model.generalGuard?.explanation].compactMap { $0 }.joined(separator: "\n")
+            [tactic.map { $0.theme.explanation(winning: $0.wins) } ?? model.puzzle.pattern?.explanation,
+             model.generalGuard?.explanation].compactMap { $0 }.joined(separator: "\n")
         }
+    }
+
+    private var prompt: String {
+        if let tactic { return "\(tactic.theme.summary).\nYour move doesn't have to be check." }
+        if model.puzzle.isStarter, let pattern = model.puzzle.pattern { return pattern.prompt }
+        return "Every Red move must give check"
+    }
+
+    private var ending: String {
+        tactic.map { "\($0.wins.englishName) won" } ?? model.puzzle.pattern?.title ?? "Mate"
     }
 
     private var moves: some View {

@@ -14,7 +14,7 @@ final class PuzzleModel {
     }
 
     enum Feedback: Equatable {
-        case none, notCheck, tooSlow, keepGoing, solved, solutionShown
+        case none, notCheck, notYet, tooSlow, keepGoing, solved, solutionShown
     }
 
     let puzzle: Puzzle
@@ -54,7 +54,7 @@ final class PuzzleModel {
 
     var isFinished: Bool { feedback == .solved || feedback == .solutionShown }
     /// How the player's own General helped, once the puzzle is over.
-    var generalGuard: GeneralGuard? { isFinished ? position.generalGuard : nil }
+    var generalGuard: GeneralGuard? { isFinished && puzzle.tactic == nil ? position.generalGuard : nil }
     var checkedGeneral: Square? {
         position.isInCheck(position.sideToMove) ? position.general(of: position.sideToMove) : nil
     }
@@ -146,20 +146,24 @@ final class PuzzleModel {
                 self.show(reply)
                 self.movesLeft = updated.movesLeft
                 self.feedback = .keepGoing
-            case .notCheck, .tooSlow, .illegal:
-                self.mistakes += 1
+            case .notCheck, .notYet, .tooSlow, .illegal:
+                if outcome != .notYet { self.mistakes += 1 }
                 self.escape = nil
                 if case .tooSlow(let reply) = outcome {
                     // Play Black's answer, so it is clear why the check fails.
                     try? await Task.sleep(for: .seconds(0.6))
                     guard !Task.isCancelled else { return }
-                    self.escape = self.position.describeEscape(reply)
+                    self.escape = if let tactic = self.puzzle.tactic {
+                        self.position.describeAnswer(reply, saving: tactic.wins)
+                    } else {
+                        self.position.describeEscape(reply)
+                    }
                     self.feedback = .tooSlow
                     self.show(reply)
                     try? await Task.sleep(for: .seconds(1.6))
                 } else {
-                    self.feedback = .notCheck
-                    try? await Task.sleep(for: .seconds(0.9))
+                    self.feedback = outcome == .notYet ? .notYet : .notCheck
+                    try? await Task.sleep(for: .seconds(outcome == .notYet ? 1.6 : 0.9))
                 }
                 guard !Task.isCancelled else { return }
                 self.moveList.removeLast(self.moveList.count - before.moves)

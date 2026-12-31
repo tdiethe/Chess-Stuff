@@ -151,4 +151,63 @@ final class PuzzleTests: XCTestCase {
         print("GUARDED \(guarded) of \(PuzzleLibrary.all.count)")
         XCTAssertGreaterThan(guarded, 0)
     }
+
+    /// The engine behind these isn't in the app, so check here everything the rules alone can show.
+    func testEveryTacticIsSound() throws {
+        let tactics = PuzzleLibrary.tactics
+        XCTAssertGreaterThan(tactics.count, 20)
+        XCTAssertEqual(Set((tactics + PuzzleLibrary.all).map(\.id)).count, tactics.count + PuzzleLibrary.all.count)
+        XCTAssertEqual(Set(tactics.map(\.fen)).count, tactics.count)
+        XCTAssertEqual(PuzzleLibrary.tacticLevels.flatMap(\.puzzles).count, tactics.count)
+        for puzzle in tactics {
+            let tactic = try XCTUnwrap(puzzle.tactic, puzzle.id)
+            XCTAssertNil(puzzle.pattern, puzzle.id)
+            XCTAssertEqual(puzzle.solution.count, puzzle.mateIn * 2 - 1, puzzle.id)
+            XCTAssertEqual(tactic.answers.count, puzzle.mateIn, puzzle.id)
+            var p = try XCTUnwrap(Position(fen: puzzle.fen), puzzle.id)
+            XCTAssertEqual(p.sideToMove, .red, puzzle.id)
+            XCTAssertFalse(p.isInCheck(.black), puzzle.id)
+            for (ply, ucci) in puzzle.solution.enumerated() {
+                let move = try XCTUnwrap(Move(ucci: ucci))
+                XCTAssertTrue(p.isLegal(move), "\(puzzle.id) \(ucci)")
+                if ply % 2 == 0 {
+                    let answers = tactic.answers[ply / 2]
+                    XCTAssertNil(answers[ucci], puzzle.id)
+                    if ply == 0 {
+                        let others = p.legalMoves().map(\.description).filter { $0 != ucci }
+                        XCTAssertTrue(others.allSatisfy { answers[$0] != nil }, "\(puzzle.id): first move must be unique")
+                    }
+                    for (wrong, answer) in answers {
+                        let wrong = try XCTUnwrap(Move(ucci: wrong)), answer = try XCTUnwrap(Move(ucci: answer))
+                        XCTAssertTrue(p.isLegal(wrong) && p.playing(wrong).isLegal(answer), puzzle.id)
+                        XCTAssertFalse(p.playing(wrong).describeAnswer(answer, saving: tactic.wins).isEmpty)
+                    }
+                }
+                if ply == puzzle.solution.count - 1 {
+                    XCTAssertEqual(p[move.to], Piece(.black, tactic.wins), puzzle.id)
+                } else if ply == 0 {
+                    XCTAssertNotEqual(p[move.to]?.kind, tactic.wins, "\(puzzle.id): won at once")
+                }
+                p = p.playing(move)
+            }
+        }
+    }
+
+    func testPlayingATactic() throws {
+        for puzzle in PuzzleLibrary.tactics {
+            var session = try XCTUnwrap(PuzzleSession(puzzle))
+            for turn in 1...puzzle.mateIn {
+                let outcome = session.attempt(try XCTUnwrap(session.hint()))
+                if turn == puzzle.mateIn { XCTAssertEqual(outcome, .solved, puzzle.id) }
+            }
+            XCTAssertTrue(session.isSolved, puzzle.id)
+        }
+        let puzzle = try XCTUnwrap(PuzzleLibrary.tactics.first)
+        var session = try XCTUnwrap(PuzzleSession(puzzle))
+        let (wrong, answer) = try XCTUnwrap(puzzle.tactic?.answers.first?.first)
+        XCTAssertEqual(session.attempt(try XCTUnwrap(Move(ucci: wrong))), .tooSlow(reply: try XCTUnwrap(Move(ucci: answer))))
+        XCTAssertEqual(session.movesLeft, puzzle.mateIn, "a wrong move changes nothing")
+        XCTAssertEqual(PuzzleLibrary.puzzle(after: puzzle), PuzzleLibrary.tactics.dropFirst().first)
+        XCTAssertFalse(PuzzleLibrary.dailyPool.contains { $0.tactic != nil })
+    }
 }

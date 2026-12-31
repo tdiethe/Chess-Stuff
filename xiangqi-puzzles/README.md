@@ -1,10 +1,11 @@
 # Xiangqi Puzzles
 
-An iPhone app (iOS 17+, SwiftUI) of Chinese chess checkmate puzzles. You play Red, and every move
-must give check until Black is mated.
+An iPhone app (iOS 17+, SwiftUI) of Chinese chess puzzles. You play Red. In the checkmates every
+move must give check until Black is mated; in the tactics you win a piece.
 
 - 30 beginner puzzles with only a few pieces, one mating idea at a time
 - 80 full-board puzzles, from mate in 1 to mate in 5
+- tactics by theme (forks, skewers and so on), on small boards
 - any move that keeps the mate on is accepted, and Black picks the longest defence; a check that
   fails is answered on the board, so you can see why
 - daily puzzle with a streak, hints, and solution playback
@@ -74,3 +75,22 @@ python3 Tools/select_starters.py /tmp/simple.jsonl XiangqiKit/Sources/XiangqiKit
 
 Run that second, because `select_puzzles.py` replaces the whole set. Both scripts reuse ids (`m2-07`),
 so saved progress would point at different puzzles. The shipped set came from about 1,700 candidates.
+
+### Tactics
+
+The mate solver can't judge a puzzle that only wins a piece, so these are found and checked with
+[Fairy-Stockfish](https://github.com/fairy-stockfish/fairy-stockfish.wasm) (GPL-3.0). It is a
+development tool only: the app contains no engine, just the answers in `tactics.json`.
+
+```bash
+mkdir /tmp/engine && npm install --prefix /tmp/engine --ignore-scripts fairy-stockfish-nnue.wasm@1.1.12
+cd Tools/tactics && mkdir -p /tmp/found
+node from_small_boards.js /tmp/engine 1 600 > /tmp/found/a.jsonl     # seed, seconds; or from_games.js
+python3 classify.py /tmp/found                                       # names the theme, writes classified.json
+node check.js /tmp/engine /tmp/found/classified.json /tmp/found/checked.json 0 1
+python3 select.py ../../XiangqiKit/Sources/XiangqiKit/Resources/tactics.json /tmp/found/checked.json
+```
+
+`check.js` keeps a puzzle only if its first move is the one move that wins, and records Black's best
+answer to the others. The tests then check every tactic against the app's own rules. `select.py`
+replaces the whole set and reuses ids, as above.
