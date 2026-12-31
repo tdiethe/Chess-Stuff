@@ -35,3 +35,39 @@ extension Position {
         return step.map { GeneralGuard(general: guardian, step: $0, captured: self[$0.to]?.kind) }
     }
 }
+
+/// A capture Black can't make only because it would leave the two Generals facing each other.
+public struct ColumnPin: Equatable, Sendable {
+    public let redGeneral: Square
+    public let blackGeneral: Square
+    /// The capture that isn't allowed.
+    public let capture: Move
+    /// Black's piece, which has to stay on the column.
+    public let pinned: PieceKind
+    /// Red's piece, which can't be taken.
+    public let target: PieceKind
+
+    public var explanation: String {
+        let what = pinned == target ? "yours" : "your \(target.englishName)"
+        return "Black's \(pinned.englishName) can't take \(what):\nthe Generals would face each other."
+    }
+
+    /// Shorter, for when the puzzle is over.
+    public var summary: String { "Black's \(pinned.englishName) was pinned between the Generals." }
+}
+
+extension Position {
+    /// Why Black can't take the Red piece that has just moved to `square`, if the reason is that the
+    /// piece attacking it is all that stands between the Generals.
+    public func columnPin(protecting square: Square) -> ColumnPin? {
+        guard sideToMove == .black, let target = self[square], target.side == .red,
+              !legalMoves().contains(where: { $0.to == square }) else { return nil }
+        let red = general(of: .red), black = general(of: .black)
+        let capture = pseudoLegalMoves().first { move in
+            move.to == square && move.from != black && playing(move).checkers(of: .black) == [red]
+        }
+        return capture.map {
+            ColumnPin(redGeneral: red, blackGeneral: black, capture: $0, pinned: self[$0.from]!.kind, target: target.kind)
+        }
+    }
+}

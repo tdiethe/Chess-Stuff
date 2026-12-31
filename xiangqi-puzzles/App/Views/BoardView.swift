@@ -41,8 +41,8 @@ struct BoardView: View {
 
     @ViewBuilder
     private func marks(_ cell: CGFloat) -> some View {
-        if let guarded = model.generalGuard {
-            let a = point(guarded.general, cell), b = point(guarded.step.to, cell)
+        if let column = model.markedColumn {
+            let a = point(column.from, cell), b = point(column.to, cell)
             Capsule()
                 .fill(Theme.hint.opacity(0.35))
                 .frame(width: cell * 0.4, height: abs(a.y - b.y) + cell * 0.4)

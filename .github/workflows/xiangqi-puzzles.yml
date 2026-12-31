@@ -24,7 +24,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        test: [testFirstSteps, testSolvingAPuzzle, testScreenshots, testTactic]
+        test: [testFirstSteps, testSolvingAPuzzle, testScreenshots, testTactic, testPinnedPiece]
     steps:
       - uses: actions/checkout@v5
       - name: Play in the simulator

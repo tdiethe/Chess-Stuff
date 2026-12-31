@@ -210,4 +210,27 @@ final class PuzzleTests: XCTestCase {
         XCTAssertEqual(PuzzleLibrary.puzzle(after: puzzle), PuzzleLibrary.tactics.dropFirst().first)
         XCTAssertFalse(PuzzleLibrary.dailyPool.contains { $0.tactic != nil })
     }
+
+    func testColumnPin() throws {
+        var found: [String] = []
+        for puzzle in PuzzleLibrary.tactics {
+            var p = try XCTUnwrap(Position(fen: puzzle.fen))
+            for (ply, ucci) in puzzle.solution.enumerated() {
+                let move = try XCTUnwrap(Move(ucci: ucci))
+                p = p.playing(move)
+                guard ply % 2 == 0, let pin = p.columnPin(protecting: move.to) else { continue }
+                found.append("\(puzzle.id)@\(ply)")
+                XCTAssertFalse(p.isLegal(pin.capture), puzzle.id)
+                XCTAssertEqual(pin.redGeneral.file, pin.blackGeneral.file, puzzle.id)
+                XCTAssertEqual(pin.capture.from.file, pin.redGeneral.file, puzzle.id)
+                XCTAssertEqual(p[pin.capture.from], Piece(.black, pin.pinned), puzzle.id)
+            }
+        }
+        print("PINS \(found)")
+        XCTAssertTrue(found.contains("t-fork-14@0"))
+        let start = try XCTUnwrap(Position(fen: "4k1N2/9/b8/9/2b1n1P2/C8/9/3A5/9/c3K4 w"))
+        let square = try XCTUnwrap(Move(ucci: "g9f7"))
+        XCTAssertEqual(start.playing(square).columnPin(protecting: square.to)?.explanation,
+                       "Black's Horse can't take yours:\nthe Generals would face each other.")
+    }
 }

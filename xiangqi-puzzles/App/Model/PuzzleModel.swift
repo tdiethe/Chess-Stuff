@@ -31,6 +31,10 @@ final class PuzzleModel {
     private(set) var hintShowsTarget = false
     /// How Black got out of the last wrong check.
     private(set) var escape: String?
+    /// In a tactic, why Black couldn't take the piece that made the threat.
+    private(set) var pin: ColumnPin?
+    /// True while the board is held still to show the pin.
+    private(set) var isShowingPin = false
     private(set) var feedback = Feedback.none
     private(set) var isBusy = false
     private(set) var moveList: [MoveNotation] = []
@@ -55,6 +59,12 @@ final class PuzzleModel {
     var isFinished: Bool { feedback == .solved || feedback == .solutionShown }
     /// How the player's own General helped, once the puzzle is over.
     var generalGuard: GeneralGuard? { isFinished && puzzle.tactic == nil ? position.generalGuard : nil }
+    /// The stretch of a column to mark because the Generals act along it.
+    var markedColumn: (from: Square, to: Square)? {
+        if let guarded = generalGuard { return (guarded.general, guarded.step.to) }
+        if let pin, isFinished || isShowingPin { return (pin.redGeneral, pin.blackGeneral) }
+        return nil
+    }
     var checkedGeneral: Square? {
         position.isInCheck(position.sideToMove) ? position.general(of: position.sideToMove) : nil
     }
@@ -109,6 +119,7 @@ final class PuzzleModel {
                 try? await Task.sleep(for: .seconds(0.7))
                 guard !Task.isCancelled, let move = Move(ucci: ucci) else { return }
                 self.show(move)
+                self.notePin(move)
                 self.movesLeft -= self.position.sideToMove == .black ? 1 : 0
             }
             self.feedback = .solutionShown
@@ -136,6 +147,7 @@ final class PuzzleModel {
             switch outcome {
             case .solved:
                 self.session = updated
+                self.notePin(move)
                 self.movesLeft = 0
                 self.feedback = .solved
                 self.onSolved(!self.neededHelp && self.mistakes == 0)
@@ -143,6 +155,13 @@ final class PuzzleModel {
                 self.session = updated
                 try? await Task.sleep(for: .seconds(0.5))
                 guard !Task.isCancelled else { return }
+                if self.notePin(move) {
+                    // Black seems able to take the piece, so say why not before it does something else.
+                    self.isShowingPin = true
+                    try? await Task.sleep(for: .seconds(2.8))
+                    guard !Task.isCancelled else { return }
+                    self.isShowingPin = false
+                }
                 self.show(reply)
                 self.movesLeft = updated.movesLeft
                 self.feedback = .keepGoing
@@ -205,8 +224,18 @@ final class PuzzleModel {
     private func clearMoves() {
         deselect()
         clearHint()
+        pin = nil
+        isShowingPin = false
         lastMove = nil
         moveList = []
+    }
+
+    /// Looks for a pin after a Red move in a tactic; a pin found earlier is kept.
+    @discardableResult
+    private func notePin(_ move: Move) -> Bool {
+        guard puzzle.tactic != nil, let found = position.columnPin(protecting: move.to) else { return false }
+        pin = found
+        return true
     }
 
     private func clearHint() {

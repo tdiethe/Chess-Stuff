@@ -132,6 +132,29 @@ final class SolvePuzzleUITests: XCTestCase {
         save("tactics-solved", app)
     }
 
+    /// A fork that works because Black's Horse is pinned between the Generals.
+    @MainActor
+    func testPinnedPiece() throws {
+        continueAfterFailure = false
+        let puzzle = try XCTUnwrap(PuzzleLibrary.tactics.first { $0.id == "t-fork-14" })
+        let app = XCUIApplication()
+        app.launch()
+        let row = app.descendants(matching: .any)["level-100"].firstMatch
+        for _ in 0..<4 where !(row.exists && row.isHittable) { app.swipeUp() }
+        row.tap()
+        app.descendants(matching: .any)["puzzle-\(puzzle.id)"].firstMatch.tap()
+        let status = app.staticTexts["status"]
+        XCTAssertTrue(status.waitForExistence(timeout: 10))
+        play(try XCTUnwrap(Move(ucci: puzzle.solution[0])), in: app)
+        wait(for: status, toRead: "Good move")
+        save("pin-explained", app)
+        wait(for: status, toStartWith: "Red to move")
+        sleep(1)
+        play(try XCTUnwrap(Move(ucci: puzzle.solution[2])), in: app)
+        wait(for: status, toStartWith: "Solved")
+        save("pin-solved", app)
+    }
+
     @MainActor
     private func save(_ name: String, _ app: XCUIApplication) {
         let attachment = XCTAttachment(screenshot: app.screenshot())

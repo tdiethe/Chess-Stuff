@@ -69,7 +69,8 @@ struct PuzzleView: View {
     }
 
     private var headline: String {
-        switch model.feedback {
+        if model.isShowingPin { return "Good move" }
+        return switch model.feedback {
         case .none, .keepGoing:
             tactic.map { "Red to move · win \($0.wins == .advisor || $0.wins == .elephant ? "an" : "a") \($0.wins.englishName)" }
                 ?? "Red to move · mate in \(model.movesLeft)"
@@ -94,6 +95,7 @@ struct PuzzleView: View {
             return model.hintShowsTarget ? "Move the \(MoveNotation.label(for: piece)) to the marked square"
                 : "Look at the \(MoveNotation.label(for: piece))"
         }
+        if model.isShowingPin, let pin = model.pin { return pin.explanation }
         return switch model.feedback {
         case .none: prompt
         case .keepGoing: tactic == nil ? "Good move. Keep checking" : "Good move. Now finish it"
@@ -102,7 +104,7 @@ struct PuzzleView: View {
         case .tooSlow: model.escape ?? "Look for a different check"
         case .solved, .solutionShown:
             [tactic.map { $0.theme.explanation(winning: $0.wins) } ?? model.puzzle.pattern?.explanation,
-             model.generalGuard?.explanation].compactMap { $0 }.joined(separator: "\n")
+             model.generalGuard?.explanation, model.pin?.summary].compactMap { $0 }.joined(separator: "\n")
         }
     }
 
