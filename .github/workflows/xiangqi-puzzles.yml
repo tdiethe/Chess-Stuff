@@ -15,44 +15,45 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: swift test --package-path xiangqi-puzzles/XiangqiKit
-  app:
-    name: Build and UI test
+  ui:
+    name: UI test (${{ matrix.test }}${{ matrix.app && ', earlier app' }})
     runs-on: xcode-27
-    timeout-minutes: 45
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - test: testFirstSteps
+          - test: testSolvingAPuzzle
+          - test: testScreenshots
+          # Temporary: the last version that is known to pass, to tell a fault in the app from a slow machine.
+          - test: testSolvingAPuzzle
+            app: ddb5fef
     steps:
       - uses: actions/checkout@v5
-      - name: Build and solve a puzzle in the simulator
-        timeout-minutes: 30
-        working-directory: xiangqi-puzzles
+        with:
+          fetch-depth: 0
+      - name: Use the earlier app
+        if: matrix.app
         run: |
-          set -o pipefail
-          device=$(xcrun simctl list devices available | grep -Eo 'iPhone [^(]*\([0-9A-F-]{36}\)' | head -1 | grep -Eo '[0-9A-F-]{36}')
-          # A runaway app can take the whole machine, and its logs, down. Record it and stop it first.
-          (while sleep 5; do
-            read -r pid kb cpu <<< "$(ps axo pid=,rss=,%cpu=,comm= | awk '/XiangqiPuzzles.app\/XiangqiPuzzles$/ {print $1, $2, $3; exit}')"
-            [ -n "$pid" ] || continue
-            echo "APP $(date -u +%T) $((kb / 1024)) MB, $cpu% CPU,$(uptime | sed 's/.*load averages*:/ load/')"
-            if [ "$kb" -gt 1500000 ]; then
-              echo "::error::The app grew to $((kb / 1024)) MB and was stopped"
-              sample "$pid" 2 -mayDie | head -150
-              kill -9 "$pid"
-            fi
-          done) &
-          trap 'kill %1' EXIT
-          xcodebuild test -project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles \
-            -resultBundlePath "$RUNNER_TEMP/Tests.xcresult" \
-            -destination "id=$device" CODE_SIGNING_ALLOWED=NO \
-            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 240 \
-            -test-iterations 2 | tee build.log
-      - name: Collect screenshots
-        if: always()
-        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Tests.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+          cp xiangqi-puzzles/Tools/ui_test.sh "$RUNNER_TEMP/"
+          git checkout ${{ matrix.app }}
+          cp "$RUNNER_TEMP/ui_test.sh" xiangqi-puzzles/Tools/
+      - name: Play in the simulator
+        working-directory: xiangqi-puzzles
+        run: Tools/ui_test.sh ${{ matrix.test }} "$RUNNER_TEMP/out" 3
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: screenshots
-          path: ${{ runner.temp }}/screenshots
+          name: ${{ matrix.test }}${{ matrix.app }}
+          path: ${{ runner.temp }}/out
           retention-days: 14
+  archive:
+    name: Build for a device
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
       - name: Archive for a device, as the TestFlight workflow does
         working-directory: xiangqi-puzzles
         run: |
