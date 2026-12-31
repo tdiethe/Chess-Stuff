@@ -3,7 +3,7 @@ name: Xiangqi App Store screenshots
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/xiangqi-screenshots.yml", "xiangqi-puzzles/UITests/StoreScreenshots.swift"]
+    paths: [".github/workflows/xiangqi-screenshots.yml", "xiangqi-puzzles/UITests/StoreScreenshots.swift", "xiangqi-puzzles/Tools/ui_test.sh"]
 permissions:
   contents: read
 concurrency:

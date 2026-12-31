@@ -8,6 +8,7 @@
 set -uo pipefail
 test=$1 out=$2 times=${3:-1}
 [[ $test == */* ]] || test=SolvePuzzleUITests/$test
+repeat=; [ "$times" -gt 1 ] && repeat="-test-iterations $times"
 mkdir -p "$out"
 project=(-project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles -derivedDataPath "$out/../build")
 device=$(xcrun simctl list devices available | grep -Eo "${DEVICE:-iPhone [^(]*[^( ]} \([0-9A-F-]{36}\)" | head -1 | grep -Eo '[0-9A-F-]{36}')
@@ -33,7 +34,7 @@ fi
 usage
 
 limit $((240 + 150 * times)) xcodebuild test-without-building "${project[@]}" -destination "id=$device" \
-  -only-testing:"XiangqiPuzzlesUITests/$test" -test-iterations "$times" \
+  -only-testing:"XiangqiPuzzlesUITests/$test" $repeat \
   -resultBundlePath "$out/Tests.xcresult" > "$out/test.log" 2>&1 &
 run=$!
 ticks=0
