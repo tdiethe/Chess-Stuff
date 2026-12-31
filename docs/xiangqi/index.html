@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Xiangqi Puzzles: support</title>
-<meta name="description" content="Help and contact for Xiangqi Puzzles, an iPhone app of Chinese chess checkmate puzzles.">
+<meta name="description" content="Help and contact for Xiangqi Puzzles, an iPhone app of Chinese chess puzzles.">
 <style>
   :root { --bg: #161512; --line: #34312b; --text: #e8e6e3; --muted: #a29d94; --link: #7fbf3a; }
   body { margin: 0; background: var(--bg); color: var(--text);
@@ -22,13 +22,17 @@
 <body>
 <main>
 <h1>Xiangqi Puzzles</h1>
-<p class="sub">Support for the iPhone app of Chinese chess checkmate puzzles.</p>
+<p class="sub">Support for the iPhone app of Chinese chess puzzles.</p>
 
 <h2>Get in touch</h2>
 <p>To report a problem or ask a question, email <a href="mailto:tdiethe@proton.me">tdiethe@proton.me</a>. Your iPhone model and the puzzle number help. If you use GitHub, you can <a href="https://github.com/tdiethe/Chess-Stuff/issues/new">open an issue</a> instead; issues are public.</p>
 
 <h2>Why was my move rejected?</h2>
-<p>Every Red move must give check, and Black must be mated within the number of moves shown. A strong move that isn't check, or that takes longer, doesn't count. If several moves work, any of them is accepted.</p>
+<p><b>In a checkmate puzzle,</b> every Red move must give check, and Black must be mated within the number of moves shown. A strong move that isn't check, or that takes longer, doesn't count. If several moves work, any of them is accepted.</p>
+<p><b>In a tactic,</b> you win the piece named at the top, and your move doesn't have to be check. The app shows how Black answers a move that doesn't work.</p>
+
+<h2>Why can't that piece move?</h2>
+<p>The two Generals may never face each other on an open column. A piece standing alone between them can't leave the column, and neither General can step onto an open column the other one controls. When this decides a puzzle, the app marks the column in blue.</p>
 
 <h2>What does the star mean?</h2>
 <p>You solved the puzzle without a mistake or a hint. A tick means you solved it with one or the other.</p>

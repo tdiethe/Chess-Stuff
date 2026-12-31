@@ -47,6 +47,18 @@ One-time setup:
 Build numbers are the UTC date and time (`20261228.2330`), so an upload made by hand from Xcode
 afterwards needs a higher one. The version (1.0) is `MARKETING_VERSION` in `Tools/make_project.rb`.
 
+## App Store
+
+`AppStore.md` has the text for the App Store page. Builds are for internal testing only unless you
+start the TestFlight workflow with `app_store` ticked:
+
+```bash
+gh workflow run xiangqi-testflight.yml --repo tdiethe/Chess-Stuff -f app_store=true
+```
+
+That only uploads the build. Choose it and submit it for review in App Store Connect. The **Xiangqi
+App Store screenshots** workflow takes the pictures, at the size Apple asks for.
+
 ## Layout
 
 | Path | What it is |

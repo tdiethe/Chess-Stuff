@@ -1,13 +1,16 @@
 #!/bin/bash
 # Runs one UI test in the simulator, for GitHub's Mac runners.
 #   Tools/ui_test.sh <test name> <output folder> [times]
+# The test name may include its class. DEVICE picks the iPhone, and CLEAN_STATUS_BAR=1 shows a
+# full battery and 9:41, for App Store screenshots.
 # It stops well before a stalled machine is lost along with its logs, and records what the
 # app and the machine were doing, so that a stall can be put down to one or the other.
 set -uo pipefail
 test=$1 out=$2 times=${3:-1}
+[[ $test == */* ]] || test=SolvePuzzleUITests/$test
 mkdir -p "$out"
 project=(-project XiangqiPuzzles.xcodeproj -scheme XiangqiPuzzles -derivedDataPath "$out/../build")
-device=$(xcrun simctl list devices available | grep -Eo 'iPhone [^(]*\([0-9A-F-]{36}\)' | head -1 | grep -Eo '[0-9A-F-]{36}')
+device=$(xcrun simctl list devices available | grep -Eo "${DEVICE:-iPhone [^(]*[^( ]} \([0-9A-F-]{36}\)" | head -1 | grep -Eo '[0-9A-F-]{36}')
 
 usage() {
   local app
@@ -23,10 +26,14 @@ echo "Cores $(sysctl -n hw.ncpu), memory $(($(sysctl -n hw.memsize) / 1073741824
 limit 600 xcodebuild build-for-testing "${project[@]}" -destination "id=$device" CODE_SIGNING_ALLOWED=NO \
   > "$out/build.log" 2>&1 || { grep -E 'error:' "$out/build.log" | sort -u | head -9 | sed 's/^/::error::/'; exit 1; }
 limit 300 xcrun simctl bootstatus "$device" -b | tail -1
+if [ -n "${CLEAN_STATUS_BAR:-}" ]; then
+  limit 60 xcrun simctl status_bar "$device" override --time 9:41 --batteryState charged --batteryLevel 100 \
+    --wifiBars 3 --cellularMode active --cellularBars 4
+fi
 usage
 
 limit $((240 + 150 * times)) xcodebuild test-without-building "${project[@]}" -destination "id=$device" \
-  -only-testing:"XiangqiPuzzlesUITests/SolvePuzzleUITests/$test" -test-iterations "$times" \
+  -only-testing:"XiangqiPuzzlesUITests/$test" -test-iterations "$times" \
   -resultBundlePath "$out/Tests.xcresult" > "$out/test.log" 2>&1 &
 run=$!
 ticks=0

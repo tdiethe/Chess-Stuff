@@ -9,6 +9,10 @@ on:
         description: Only report what TestFlight has now, without building
         type: boolean
         default: false
+      app_store:
+        description: Make a build that can be submitted to the App Store (you still submit it yourself)
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -60,6 +64,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APP_STORE: ${{ inputs.app_store }}
         run: |
           set -o pipefail
           # Pasted secrets can pick up a stray space or newline.
@@ -76,7 +81,10 @@ jobs:
           plutil -insert signingStyle -string automatic "$options"
           plutil -insert teamID -string "$APPLE_TEAM_ID" "$options"
           plutil -insert manageAppVersionAndBuildNumber -bool NO "$options"
-          plutil -insert testFlightInternalTestingOnly -bool YES "$options"
+          # Internal-only builds can't be submitted by mistake.
+          internal=YES; [ "$APP_STORE" = true ] && internal=NO
+          plutil -insert testFlightInternalTestingOnly -bool $internal "$options"
+          echo "::notice::Internal testing only: $internal"
           xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
             -exportOptionsPlist "$options" -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates -authenticationKeyPath "$key" \

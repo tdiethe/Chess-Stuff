@@ -1,0 +1,53 @@
+# Takes the App Store screenshots. Runs when this file or the test that takes them changes.
+name: Xiangqi App Store screenshots
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/xiangqi-screenshots.yml", "xiangqi-puzzles/UITests/StoreScreenshots.swift"]
+permissions:
+  contents: read
+concurrency:
+  group: xiangqi-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  screenshots:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Take the screenshots
+        working-directory: xiangqi-puzzles
+        env:
+          DEVICE: iPhone 17 Pro Max
+          CLEAN_STATUS_BAR: 1
+        run: Tools/ui_test.sh StoreScreenshots/testStoreScreenshots "$RUNNER_TEMP/out"
+      - name: Convert to JPEG and check the size
+        run: |
+          mkdir "$RUNNER_TEMP/store"
+          cd "$RUNNER_TEMP/out/screenshots"
+          python3 - "$RUNNER_TEMP/store" <<'PY'
+          import json, subprocess, sys
+          for test in json.load(open("manifest.json")):
+              for a in test["attachments"]:
+                  name = a["suggestedHumanReadableName"].split("_")[0]
+                  if name.startswith("store-"):
+                      subprocess.run(["sips", "-s", "format", "jpeg", "-s", "formatOptions", "90",
+                                      a["exportedFileName"], "--out", f"{sys.argv[1]}/{name}.jpg"],
+                                     check=True, stdout=subprocess.DEVNULL)
+          PY
+          cd "$RUNNER_TEMP/store"
+          for f in *.jpg; do
+            size=$(sips -g pixelWidth -g pixelHeight "$f" | awk '/pixel/ {print $2}' | xargs)
+            echo "$f $size"
+            test "$size" = "1320 2868"
+          done
+      - uses: actions/upload-artifact@v5
+        with:
+          name: app-store-screenshots
+          path: ${{ runner.temp }}/store
+      - name: Screenshots, as text
+        run: |
+          cd "$RUNNER_TEMP/store"
+          for f in *.jpg; do
+            base64 -i "$f" | tr -d '\n' | fold -w 50000 | awk -v f="$f" '{print "PART " f " " NR " " $0}'
+          done

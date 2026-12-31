@@ -28,7 +28,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8A23983751ECD8AAEB519AA651D2FCD0"
+               BlueprintIdentifier = "CC64C38EF0EC97D89DD1BF0DF29E837B"
                BuildableName = "XiangqiPuzzlesUITests.xctest"
                BlueprintName = "XiangqiPuzzlesUITests"
                ReferencedContainer = "container:XiangqiPuzzles.xcodeproj">
@@ -46,7 +46,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "8A23983751ECD8AAEB519AA651D2FCD0"
+               BlueprintIdentifier = "CC64C38EF0EC97D89DD1BF0DF29E837B"
                BuildableName = "XiangqiPuzzlesUITests.xctest"
                BlueprintName = "XiangqiPuzzlesUITests"
                ReferencedContainer = "container:XiangqiPuzzles.xcodeproj">
