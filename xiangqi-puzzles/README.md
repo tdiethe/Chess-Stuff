@@ -5,7 +5,7 @@ move must give check until Black is mated; in the tactics you win a piece.
 
 - 30 beginner puzzles with only a few pieces, one mating idea at a time
 - 80 full-board puzzles, from mate in 1 to mate in 5
-- tactics by theme (forks, skewers and so on), on small boards
+- 73 tactics by theme (forks, skewers, forced blocks, pins and discovered attacks), on small boards
 - any move that keeps the mate on is accepted, and Black picks the longest defence; a check that
   fails is answered on the board, so you can see why
 - daily puzzle with a streak, hints, and solution playback

@@ -4,7 +4,7 @@ Keeps a mix of pieces within each theme, and orders each theme from few pieces t
 """
 import collections, json, sys
 
-QUOTA = {"fork": 16, "skewer": 16, "forced": 10, "pin": 8, "discovered": 8}
+QUOTA = {"fork": 24, "skewer": 20, "forced": 12, "pin": 12, "discovered": 8}
 
 pool = [d for path in sys.argv[2:] for d in json.load(open(path))]
 shipped = []

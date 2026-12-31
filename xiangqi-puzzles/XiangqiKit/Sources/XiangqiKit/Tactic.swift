@@ -11,7 +11,7 @@ public struct Tactic: Codable, Hashable, Sendable {
             case .fork: "Forks"
             case .skewer: "Skewers"
             case .forced: "Forced blocks"
-            case .pin: "Pins"
+            case .pin: "Pins and traps"
             case .discovered: "Discovered attacks"
             }
         }
@@ -34,7 +34,7 @@ public struct Tactic: Codable, Hashable, Sendable {
             case .fork: "A fork: your move attacked two pieces at once, and Black could only save one."
             case .skewer: "A skewer: the \(name) stood behind the piece you attacked, so you could take it next."
             case .forced: "The check could only be met by putting the \(name) in the way, where you could take it."
-            case .pin: "The \(name) was attacked and had no way to escape."
+            case .pin: "The \(name) was attacked, and Black had no good way to save it."
             case .discovered: "A discovered attack: moving one piece opened the line for another to take the \(name)."
             }
         }
