@@ -81,6 +81,7 @@ final class SolvePuzzleUITests: XCTestCase {
         let status = app.staticTexts["status"]
         XCTAssertTrue(status.waitForExistence(timeout: 10))
 
+        save("first-steps-start", app)
         app.buttons["Hint"].tap()
         XCTAssertTrue(app.buttons["Show move"].waitForExistence(timeout: 10))
         app.buttons["Show move"].tap()

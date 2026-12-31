@@ -92,8 +92,8 @@ struct PuzzleView: View {
 
     private var detail: String {
         if let hint = model.hint, let piece = model.position[hint.from] {
-            return model.hintShowsTarget ? "Move the \(piece.kind.englishName) to the marked square"
-                : "Look at the \(piece.kind.englishName)"
+            return model.hintShowsTarget ? "Move the \(MoveNotation.label(for: piece)) to the marked square"
+                : "Look at the \(MoveNotation.label(for: piece))"
         }
         return switch model.feedback {
         case .none: model.puzzle.isStarter ? model.puzzle.pattern.prompt : "Every Red move must give check"
@@ -172,6 +172,7 @@ private struct PieceNames: View {
             HStack(spacing: 3) {
                 Text(Piece(.red, kind).character).foregroundStyle(Theme.textRed)
                 Text(Piece(.black, kind).character)
+                Text(MoveNotation.letter(for: kind)).font(.caption.bold())
             }
             .font(.system(.body, design: .serif, weight: .semibold))
             Text(kind.englishName)

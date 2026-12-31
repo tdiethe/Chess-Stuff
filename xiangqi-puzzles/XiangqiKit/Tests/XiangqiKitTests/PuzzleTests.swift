@@ -124,4 +124,9 @@ final class PuzzleTests: XCTestCase {
         XCTAssertEqual(Streak.length(days: [8, 9], today: 10), 2, "today still to play")
         XCTAssertEqual(Streak.length(days: [7, 8], today: 10), 0)
     }
+
+    func testPiecesAreNamedAsPrinted() {
+        XCTAssertEqual(MoveNotation.label(for: Piece(.red, .chariot)), "Chariot 俥 (R)")
+        XCTAssertEqual(MatePattern.chariot.prompt, "Mate with the Chariot 俥 (R)")
+    }
 }

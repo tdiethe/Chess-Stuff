@@ -17,14 +17,15 @@ public enum MatePattern: String, Codable, Sendable, CaseIterable {
 
     /// What a beginner should look for.
     public var prompt: String {
-        switch self {
-        case .doubleCannon: "Use both Cannons together"
-        case .horseCannon: "Use the Cannon and Horse together"
+        func red(_ kind: PieceKind) -> String { MoveNotation.label(for: Piece(.red, kind)) }
+        return switch self {
+        case .doubleCannon: "Use both of your Cannons 炮 (C) together"
+        case .horseCannon: "Use the \(red(.cannon)) and \(red(.horse)) together"
         case .doubleCheck: "Give check with two pieces at once"
-        case .chariot: "Mate with the Chariot"
-        case .horse: "Mate with the Horse"
-        case .cannon: "Mate with the Cannon. It needs a piece to jump"
-        case .soldier: "Mate with the Soldier"
+        case .chariot: "Mate with the \(red(.chariot))"
+        case .horse: "Mate with the \(red(.horse))"
+        case .cannon: "Mate with the \(red(.cannon)). It needs a piece to jump"
+        case .soldier: "Mate with the \(red(.soldier))"
         case .general: "Use your General's open file"
         }
     }

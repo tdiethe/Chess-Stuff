@@ -12,6 +12,12 @@ public struct MoveNotation: Hashable, Sendable {
         }
     }
 
+    /// A piece's name with what is printed on it, such as "Chariot 俥 (R)": the letters are the
+    /// traditional ones, so they don't always match the name.
+    public static func label(for piece: Piece) -> String {
+        "\(piece.kind.englishName) \(piece.character) (\(letter(for: piece.kind)))"
+    }
+
     /// `move` must be legal in `position`.
     public init(_ move: Move, in position: Position) {
         guard let piece = position[move.from] else {
