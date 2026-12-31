@@ -77,8 +77,8 @@ struct PuzzleView: View {
         case .none, .keepGoing: "Red to move · mate in \(model.movesLeft)"
         case .notCheck: "That isn't check"
         case .tooSlow: "Black escapes"
-        case .solved: "Solved"
-        case .solutionShown: "Solution"
+        case .solved: "Solved: \(model.puzzle.pattern.title)"
+        case .solutionShown: "Solution: \(model.puzzle.pattern.title)"
         }
     }
 
@@ -100,7 +100,8 @@ struct PuzzleView: View {
         case .keepGoing: "Good move. Keep checking"
         case .notCheck: "Every Red move must give check"
         case .tooSlow: model.escape ?? "Look for a different check"
-        case .solved, .solutionShown: "\(model.puzzle.pattern.title)\n\(model.puzzle.pattern.explanation)"
+        case .solved, .solutionShown:
+            [model.puzzle.pattern.explanation, model.generalGuard?.explanation].compactMap { $0 }.joined(separator: "\n")
         }
     }
 

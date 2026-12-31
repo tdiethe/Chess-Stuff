@@ -41,6 +41,13 @@ struct BoardView: View {
 
     @ViewBuilder
     private func marks(_ cell: CGFloat) -> some View {
+        if let guarded = model.generalGuard {
+            let a = point(guarded.general, cell), b = point(guarded.step.to, cell)
+            Capsule()
+                .fill(Theme.hint.opacity(0.35))
+                .frame(width: cell * 0.4, height: abs(a.y - b.y) + cell * 0.4)
+                .position(x: a.x, y: (a.y + b.y) / 2)
+        }
         if let move = model.lastMove {
             ring(move.from, Theme.boardLine.opacity(0.6), cell)
             ring(move.to, Theme.boardLine.opacity(0.6), cell)

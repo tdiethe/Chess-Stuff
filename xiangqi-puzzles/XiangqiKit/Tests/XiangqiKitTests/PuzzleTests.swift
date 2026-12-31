@@ -129,4 +129,26 @@ final class PuzzleTests: XCTestCase {
         XCTAssertEqual(MoveNotation.label(for: Piece(.red, .chariot)), "Chariot 俥 (R)")
         XCTAssertEqual(MatePattern.chariot.prompt, "Mate with the Chariot 俥 (R)")
     }
+
+    func testGeneralGuard() throws {
+        func text(_ fen: String) throws -> String? { try XCTUnwrap(Position(fen: fen)).generalGuard?.explanation }
+        XCTAssertEqual(try text("9/3k5/9/3R5/9/9/9/4K4/9/9 b"), "Black's General can't step right: it would face yours.")
+        XCTAssertEqual(try text("9/5k3/9/5R3/9/9/9/4K4/9/9 b"), "Black's General can't step left: it would face yours.")
+        XCTAssertEqual(try text("3k5/4R4/9/9/9/9/9/9/9/4K4 b"), nil, "the Chariot shields that file")
+        XCTAssertEqual(try text("4k4/4R4/9/9/9/9/9/9/9/4K4 b"), "Black's General can't take the Chariot: it would face yours.")
+        XCTAssertEqual(try text("4k4/9/9/9/9/9/9/9/9/4K4 b"), nil, "already facing")
+
+        // Every claim made after a shipped puzzle must hold: that step really is illegal.
+        var guarded = 0
+        for puzzle in PuzzleLibrary.all {
+            var position = try XCTUnwrap(Position(fen: puzzle.fen))
+            for move in puzzle.solution { position = position.playing(try XCTUnwrap(Move(ucci: move))) }
+            guard let found = position.generalGuard else { continue }
+            guarded += 1
+            XCTAssertEqual(found.general.file, found.step.to.file, puzzle.id)
+            XCTAssertFalse(position.isLegal(found.step), puzzle.id)
+        }
+        print("GUARDED \(guarded) of \(PuzzleLibrary.all.count)")
+        XCTAssertGreaterThan(guarded, 0)
+    }
 }

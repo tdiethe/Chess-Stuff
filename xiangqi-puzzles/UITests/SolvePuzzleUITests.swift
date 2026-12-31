@@ -36,7 +36,7 @@ final class SolvePuzzleUITests: XCTestCase {
 
         let last = try XCTUnwrap(session.hint())
         play(last, in: app)
-        wait(for: status, toRead: "Solved")
+        wait(for: status, toStartWith: "Solved")
         XCTAssertTrue(app.buttons["Next puzzle"].exists)
     }
 
@@ -96,7 +96,7 @@ final class SolvePuzzleUITests: XCTestCase {
         sleep(1)
 
         play(solution, in: app)
-        wait(for: status, toRead: "Solved")
+        wait(for: status, toStartWith: "Solved")
         save("first-steps-solved", app)
     }
 
@@ -117,6 +117,12 @@ final class SolvePuzzleUITests: XCTestCase {
     @MainActor
     private func wait(for element: XCUIElement, toRead text: String) {
         expectation(for: NSPredicate(format: "label == %@", text), evaluatedWith: element)
+        waitForExpectations(timeout: 10)
+    }
+
+    @MainActor
+    private func wait(for element: XCUIElement, toStartWith text: String) {
+        expectation(for: NSPredicate(format: "label BEGINSWITH %@", text), evaluatedWith: element)
         waitForExpectations(timeout: 10)
     }
 }

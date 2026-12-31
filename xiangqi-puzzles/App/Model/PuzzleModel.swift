@@ -53,6 +53,8 @@ final class PuzzleModel {
     }
 
     var isFinished: Bool { feedback == .solved || feedback == .solutionShown }
+    /// How the player's own General helped, once the puzzle is over.
+    var generalGuard: GeneralGuard? { isFinished ? position.generalGuard : nil }
     var checkedGeneral: Square? {
         position.isInCheck(position.sideToMove) ? position.general(of: position.sideToMove) : nil
     }
