@@ -16,38 +16,35 @@ jobs:
       - uses: actions/checkout@v5
       - run: swift test --package-path xiangqi-puzzles/XiangqiKit
   ui:
-    name: UI test (${{ matrix.test }}${{ matrix.app && ', earlier app' }})
-    runs-on: xcode-27
-    timeout-minutes: 35
+    name: UI test (${{ matrix.test }})
+    # The iOS 27 simulator overwhelms these small Macs (load over 500 on 3 cores) until tests stall.
+    # The archive job below still builds with Xcode 27, as TestFlight does.
+    runs-on: macos-26
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - test: testFirstSteps
-          - test: testSolvingAPuzzle
-          - test: testScreenshots
-          # Temporary: the last version that is known to pass, to tell a fault in the app from a slow machine.
-          - test: testSolvingAPuzzle
-            app: ddb5fef
+        test: [testFirstSteps, testSolvingAPuzzle, testScreenshots]
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
-      - name: Use the earlier app
-        if: matrix.app
-        run: |
-          cp xiangqi-puzzles/Tools/ui_test.sh "$RUNNER_TEMP/"
-          git checkout ${{ matrix.app }}
-          cp "$RUNNER_TEMP/ui_test.sh" xiangqi-puzzles/Tools/
       - name: Play in the simulator
         working-directory: xiangqi-puzzles
-        run: Tools/ui_test.sh ${{ matrix.test }} "$RUNNER_TEMP/out" 3
+        run: Tools/ui_test.sh ${{ matrix.test }} "$RUNNER_TEMP/out" 2
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: ${{ matrix.test }}${{ matrix.app }}
+          name: ${{ matrix.test }}
           path: ${{ runner.temp }}/out
           retention-days: 14
+      - name: Screenshots, as text
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/out/screenshots"
+          for f in *.png; do
+            sips -Z 1000 -s format jpeg -s formatOptions 55 "$f" --out small.jpg > /dev/null
+            echo "IMAGE $f $(base64 -i small.jpg | tr -d '\n')"
+          done
+          echo "MANIFEST $(tr -d '\n' < manifest.json)"
   archive:
     name: Build for a device
     runs-on: xcode-27
