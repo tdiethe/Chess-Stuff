@@ -159,8 +159,10 @@ private struct PieceNames: View {
     let highlighted: PieceKind?
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 4), spacing: 4) {
-            ForEach(PieceKind.allCases, id: \.self) { kind in item(kind) }
+        // Not a LazyVGrid: that estimates its height, which can fight with the resizable board.
+        Grid(horizontalSpacing: 4, verticalSpacing: 4) {
+            GridRow { ForEach(PieceKind.allCases.prefix(4), id: \.self) { kind in item(kind) } }
+            GridRow { ForEach(PieceKind.allCases.dropFirst(4), id: \.self) { kind in item(kind) } }
         }
         .accessibilityHidden(true)
     }
