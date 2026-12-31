@@ -82,14 +82,17 @@ final class SolvePuzzleUITests: XCTestCase {
         XCTAssertTrue(status.waitForExistence(timeout: 10))
 
         save("first-steps-start", app)
+        let board = boardFrame(app)
         app.buttons["Hint"].tap()
         XCTAssertTrue(app.buttons["Show move"].waitForExistence(timeout: 10))
         app.buttons["Show move"].tap()
+        checkBoard(app, stillAt: board)
         save("first-steps-hint", app)
 
         play(failing, in: app)
         wait(for: status, toRead: "Black escapes")
         save("first-steps-escape", app)
+        checkBoard(app, stillAt: board)
         let origin = app.buttons["square-\(solution.description.prefix(2))"]
         expectation(for: NSPredicate(format: "label CONTAINS 'Red'"), evaluatedWith: origin)
         waitForExpectations(timeout: 10)
@@ -97,6 +100,7 @@ final class SolvePuzzleUITests: XCTestCase {
 
         play(solution, in: app)
         wait(for: status, toStartWith: "Solved")
+        checkBoard(app, stillAt: board)
         save("first-steps-solved", app)
     }
 
@@ -119,16 +123,19 @@ final class SolvePuzzleUITests: XCTestCase {
         let status = app.staticTexts["status"]
         XCTAssertTrue(status.waitForExistence(timeout: 10))
         save("tactics-start", app)
+        let board = boardFrame(app)
 
         play(wrong, in: app)
         wait(for: status, toRead: "Not this one")
         save("tactics-wrong", app)
+        checkBoard(app, stillAt: board)
         sleep(3)
         for (i, ucci) in puzzle.solution.enumerated() where i % 2 == 0 {
             play(try XCTUnwrap(Move(ucci: ucci)), in: app)
             sleep(2)
         }
         wait(for: status, toStartWith: "Solved")
+        checkBoard(app, stillAt: board)
         save("tactics-solved", app)
     }
 
@@ -145,14 +152,30 @@ final class SolvePuzzleUITests: XCTestCase {
         app.descendants(matching: .any)["puzzle-\(puzzle.id)"].firstMatch.tap()
         let status = app.staticTexts["status"]
         XCTAssertTrue(status.waitForExistence(timeout: 10))
+        let board = boardFrame(app)
         play(try XCTUnwrap(Move(ucci: puzzle.solution[0])), in: app)
         wait(for: status, toRead: "Good move")
         save("pin-explained", app)
+        checkBoard(app, stillAt: board)
         wait(for: status, toStartWith: "Red to move")
         sleep(1)
         play(try XCTUnwrap(Move(ucci: puzzle.solution[2])), in: app)
         wait(for: status, toStartWith: "Solved")
+        checkBoard(app, stillAt: board)
         save("pin-solved", app)
+    }
+
+    /// Where the board is on screen, from two opposite corners.
+    @MainActor
+    private func boardFrame(_ app: XCUIApplication) -> CGRect {
+        app.buttons["square-a0"].frame.union(app.buttons["square-i9"].frame)
+    }
+
+    @MainActor
+    private func checkBoard(_ app: XCUIApplication, stillAt frame: CGRect, line: UInt = #line) {
+        let now = boardFrame(app)
+        XCTAssertEqual(now.width, frame.width, accuracy: 0.5, "the board changed size", line: line)
+        XCTAssertEqual(now.minY, frame.minY, accuracy: 0.5, "the board moved", line: line)
     }
 
     @MainActor

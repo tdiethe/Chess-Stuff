@@ -17,7 +17,8 @@ struct PuzzleView: View {
     private var tactic: Tactic? { model.puzzle.tactic }
 
     var body: some View {
-        VStack(spacing: 14) {
+        // Everything around the board keeps its height, so the board never changes size mid-puzzle.
+        VStack(spacing: 10) {
             header
             BoardView(model: model)
             moves
@@ -59,13 +60,17 @@ struct PuzzleView: View {
             Text(headline)
                 .font(.headline)
                 .foregroundStyle(headlineColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .accessibilityIdentifier("status")
             Text(detail)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
+                .lineLimit(3, reservesSpace: true)
+                .minimumScaleFactor(0.75)
         }
         .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity, minHeight: 88, alignment: .top)
+        .frame(maxWidth: .infinity, alignment: .top)
     }
 
     private var headline: String {
@@ -157,7 +162,7 @@ struct PuzzleView: View {
                     .disabled(model.isBusy)
             }
         }
-        .controlSize(.large)
+        .frame(height: 44)
     }
 
     private func connect() {
